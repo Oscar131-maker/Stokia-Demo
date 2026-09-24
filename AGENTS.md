@@ -1,12 +1,15 @@
 # Kepler — Sistema Integral de Gestión para Ferretería
 
-Monorepo: `backend/` (Python 3.13 + FastAPI + SQLAlchemy 2.0 async + PostgreSQL) y `frontend/` (React + Tailwind, aún por construir).
+Monorepo: `backend/` (Python + FastAPI + SQLAlchemy 2.0 async + PostgreSQL) y `frontend/` (React + Vite + Tailwind v4).
+
+Repo: https://github.com/Oscar131-maker/Kepler-Demo — guía de deployment en Railway: [`RAILWAY.md`](./RAILWAY.md).
 
 ## Estado del proyecto
 
 - **Fase 1 — Arquitectura de Base de Datos: COMPLETA.** Modelos SQLAlchemy 2.0 (async) creados y migración inicial de Alembic generada, aplicada y verificada (upgrade/downgrade reversible) contra un PostgreSQL 16 real (via Docker temporal).
 - **Fase 2 — Lógica de negocio: COMPLETA.** Endpoints FastAPI (auth JWT, usuarios/roles, catálogo, precios, bodegas/inventario, clientes, proveedores, caja, ventas, compras, reportes) implementados y probados end-to-end contra Postgres real, incluyendo una prueba de concurrencia real con 20 ventas simultáneas sobre un stock de 10 unidades (ver detalle abajo).
-- **Fase 3 — Frontend React:** pendiente.
+- **Fase 3 — Frontend React: COMPLETA.** Dashboard gerencial, POS y módulo de Caja construidos con React + Vite + Tailwind v4, consumiendo la API real. Identidad visual propia (ver sección de diseño).
+- **Preparado para deployment en Railway** (backend + frontend como servicios separados + Postgres administrado). Ver [`RAILWAY.md`](./RAILWAY.md).
 
 ## Backend — setup local
 
@@ -14,14 +17,30 @@ Monorepo: `backend/` (Python 3.13 + FastAPI + SQLAlchemy 2.0 async + PostgreSQL)
 cd backend
 python -m venv venv
 .\venv\Scripts\python.exe -m pip install -r requirements.txt
-copy .env.example .env   # y ajustar DATABASE_URL / DATABASE_URL_SYNC con tus credenciales reales de Postgres
+copy .env.example .env   # y ajustar DATABASE_URL con tus credenciales reales de Postgres
 .\venv\Scripts\python.exe -m alembic upgrade head
+.\venv\Scripts\python.exe -m app.seed         # crea los 5 roles + usuario admin
+.\venv\Scripts\python.exe -m app.seed_demo    # opcional: datos de ejemplo (bodega, productos, una venta)
 .\venv\Scripts\python.exe -m uvicorn app.main:app --reload
 ```
 
 - Gestor de dependencias: **pip + venv** (requirements.txt).
-- ORM: SQLAlchemy 2.0 estilo `Mapped`/`mapped_column`, motor **async** (`asyncpg`) para runtime; Alembic usa una conexión **sync** (`psycopg2`) definida por separado en `DATABASE_URL_SYNC`.
+- ORM: SQLAlchemy 2.0 estilo `Mapped`/`mapped_column`, motor **async** (`asyncpg`) para runtime; Alembic usa una conexión **sync** (`psycopg2`) derivada automáticamente.
 - Todo el dinero, costos, precios y cantidades usa `Numeric`/`Decimal` (nunca `Float`) para evitar errores de redondeo.
+- **`DATABASE_URL` es una única variable** que acepta cualquier variante (`postgres://`, `postgresql://`, `postgresql+asyncpg://`, `postgresql+psycopg2://`); `Settings.async_database_url` / `Settings.sync_database_url` derivan el driver correcto para cada uso. Esto permite usar directamente la variable que inyecta el plugin de Postgres de Railway sin transformarla a mano.
+- `CORS_ORIGINS` (coma-separado) controla los orígenes permitidos en producción; en `ENVIRONMENT=development` se permite cualquier origen.
+
+## Frontend — setup local
+
+```powershell
+cd frontend
+npm install
+npm run dev   # http://localhost:5173, con proxy /api -> http://127.0.0.1:8000 (ver vite.config.ts)
+```
+
+- Stack: Vite + React 19 + TypeScript + Tailwind CSS v4 (via `@tailwindcss/vite`, sin `tailwind.config.js`, tokens en `src/index.css` con `@theme`) + React Router + TanStack Query + Zustand + Axios.
+- Identidad visual pensada para el rubro (no plantilla SaaS genérica): paleta cálida tipo papel/concreto (`canvas`) con acento naranja de seguridad industrial (`accent`) y una barra lateral tipo estructura metálica (`steel`); tipografía `Space Grotesk` (encabezados) + `Inter` (cuerpo) + `JetBrains Mono` (códigos/cantidades/precios). Elemento firma: los códigos de producto se muestran como una "etiqueta colgante" perforada (`.sku-tag` en `src/index.css`), evocando las etiquetas de precio físicas de una ferretería.
+- En producción, `VITE_API_URL` (variable de build) define la URL absoluta del backend; en desarrollo se usa el proxy de Vite hacia `/api/v1`.
 
 ## Decisiones de arquitectura relevantes (Fase 1)
 
@@ -72,3 +91,31 @@ docker run -d --name kepler_pg_tmp -e POSTGRES_USER=kepler_user -e POSTGRES_PASS
 - Reportes detallados filtrables por usuario/producto/categoría/período (hoy solo existe el dashboard agregado).
 - Notificaciones de stock bajo por canal real (hoy solo logging).
 - Anulación de transacciones (`TransactionStatus.ANULADA`) con reversión de inventario/caja.
+
+## Fase 3 — Frontend (React + Vite + Tailwind)
+
+### Estructura añadida
+- `frontend/src/index.css` — tokens de diseño Tailwind v4 (`@theme`: colores, tipografía) y el componente `.sku-tag` (elemento firma).
+- `frontend/src/store/auth.ts` — sesión JWT persistida en `localStorage` (Zustand).
+- `frontend/src/store/cart.ts` — estado del carrito del POS (líneas, bodega, cliente).
+- `frontend/src/api/*.ts` — un módulo por dominio (auth, catalog, inventory, cash, sales, reports) sobre un `apiClient` de Axios con interceptor JWT y logout automático en 401.
+- `frontend/src/components/Layout.tsx` — shell con sidebar por rol (oculta módulos según `user.role.name`) e indicador de caja abierta/cerrada en vivo.
+- `frontend/src/pages/{Dashboard,Pos,Cash,Inventory,Customers,Suppliers,Login}.tsx` — las pantallas pedidas en la Fase 3 (Dashboard gerencial, POS, Caja) más pantallas de apoyo para catálogo/actores.
+
+### Cómo se verificó
+- `npm run build` (tsc + vite build) sin errores de tipos.
+- Backend + frontend corriendo juntos localmente contra Postgres real (Docker temporal) con datos de demo (`app/seed_demo.py`): login, navegación por rol, dashboard con KPIs reales, y flujo de venta end-to-end desde la UI.
+
+### Pendiente para iteraciones futuras
+- CRUD completo de productos/listas de precio desde la UI (hoy solo backend + búsqueda en POS).
+- Reportes filtrables detallados en el frontend (el backend solo expone el dashboard agregado, ver Fase 2).
+- Listado histórico de movimientos de caja (el backend no expone un GET de movimientos, la UI solo muestra los de la sesión actual).
+
+## Deployment (Railway)
+
+Ver guía completa en [`RAILWAY.md`](./RAILWAY.md). Resumen de los cambios que se hicieron al código para soportarlo:
+- `backend/app/core/config.py`: `DATABASE_URL` ahora es una única variable de la que se derivan `async_database_url` (asyncpg, runtime) y `sync_database_url` (psycopg2, Alembic) — compatible directo con la variable que inyecta el plugin de Postgres de Railway.
+- `backend/app/main.py`: CORS ahora usa `settings.cors_origins_list` (poblado por la variable `CORS_ORIGINS`, coma-separada) en vez de bloquear todo en producción.
+- `backend/railway.json` + `backend/.python-version`: build/start command explícitos (migraciones + seed de roles/admin + uvicorn en `$PORT`).
+- `frontend/src/api/client.ts`: `baseURL` usa `VITE_API_URL` si está definida (build de producción), o el proxy de Vite (`/api/v1`) en desarrollo.
+- `frontend/railway.json` + dependencia `serve`: sirve el `dist/` estático generado por `vite build` con fallback SPA para las rutas de React Router.

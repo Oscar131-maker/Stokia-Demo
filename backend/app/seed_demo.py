@@ -1,4 +1,10 @@
-"""Datos de demostracion para revisar visualmente el frontend (Fase 3). Temporal."""
+"""Datos de demostracion (opcional): crea una bodega, un catalogo de productos de
+ferreteria, precios, un proveedor, un cliente, una caja abierta y una venta de
+ejemplo. Util para revisar visualmente el dashboard/POS con datos reales sin
+capturarlos a mano. Requiere haber corrido antes `python -m app.seed`.
+
+    .\\venv\\Scripts\\python.exe -m app.seed_demo
+"""
 import asyncio
 from decimal import Decimal
 
@@ -19,10 +25,10 @@ from app.models.transaction import (
     TransactionStatus,
     TransactionType,
 )
-from app.models.user import Role, RoleName, User
+from app.models.user import User
 
 PRODUCTS = [
-    ("MART-16OZ", "Martillo de una | carpintero 16oz", "Herramientas manuales", "Stanley", "UND", "8.50", 40, 5),
+    ("MART-16OZ", "Martillo de una carpintero 16oz", "Herramientas manuales", "Stanley", "UND", "8.50", 40, 5),
     ("TALA-750W", "Taladro percutor 750W", "Herramientas electricas", "Bosch", "UND", "62.00", 12, 3),
     ("CEM-50KG", "Cemento Portland tipo GU 50kg", "Materiales de construccion", "Holcim", "SACO", "7.20", 4, 20),
     ("TORN-3-4", "Tornillo drywall 3/4 pulg (caja x500)", "Fijaciones", "Generico", "CAJA", "4.10", 60, 10),
@@ -35,8 +41,10 @@ PRODUCTS = [
 
 async def main() -> None:
     async with AsyncSessionLocal() as db:
-        admin_role = (await db.execute(select(Role).where(Role.name == RoleName.ADMINISTRADOR))).scalar_one()
-        admin = (await db.execute(select(User).where(User.username == "admin"))).scalar_one()
+        admin = (await db.execute(select(User).where(User.username == "admin"))).scalar_one_or_none()
+        if admin is None:
+            print("No existe el usuario 'admin'. Corre primero: python -m app.seed")
+            return
 
         warehouse = (await db.execute(select(Warehouse).where(Warehouse.code == "BOD-01"))).scalar_one_or_none()
         if warehouse is None:

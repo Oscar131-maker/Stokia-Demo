@@ -29,7 +29,8 @@ export function Pos() {
   const [payments, setPayments] = useState<PaymentInput[]>([{ method: "efectivo", amount: 0 }]);
   const [submitting, setSubmitting] = useState(false);
 
-  const { lines, warehouseId, setWarehouse, addProduct, updateLine, removeLine, clear } = useCartStore();
+  const { lines, warehouseId, customerId, setWarehouse, setCustomer, addProduct, updateLine, removeLine, clear } =
+    useCartStore();
 
   useEffect(() => {
     const t = setTimeout(() => setDebouncedQuery(query), 250);
@@ -84,7 +85,7 @@ export function Pos() {
       const transaction = await registerSale({
         documentType,
         warehouseId,
-        customerId: null,
+        customerId,
         lines,
         payments: documentType === "venta" ? payments : [],
       });
@@ -133,8 +134,8 @@ export function Pos() {
           </div>
 
           <select
-            defaultValue=""
-            onChange={(e) => useCartStore.getState().setCustomer(e.target.value || null)}
+            value={customerId ?? ""}
+            onChange={(e) => setCustomer(e.target.value || null)}
             className="ml-auto rounded-md border-2 border-hairline bg-canvas px-3 py-2 text-sm text-ink outline-none focus:border-accent"
           >
             <option value="">Cliente ocasional</option>

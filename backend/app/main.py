@@ -6,12 +6,15 @@ from app.core.config import settings
 
 app = FastAPI(title=settings.PROJECT_NAME)
 
-# CORS abierto en desarrollo para permitir que el frontend React (Fase 3) consuma
-# la API desde otro puerto. Restringir a dominios especificos en produccion.
+# CORS abierto en desarrollo para permitir que el frontend React consuma la API
+# desde otro puerto. En produccion se restringe a los origenes configurados en
+# CORS_ORIGINS (p.ej. la URL publica del frontend en Railway). No se usan cookies
+# de sesion (la autenticacion es JWT via header Authorization), por lo que
+# allow_credentials=False es seguro incluso con wildcard en desarrollo.
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"] if settings.ENVIRONMENT == "development" else [],
-    allow_credentials=True,
+    allow_origins=settings.cors_origins_list,
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
