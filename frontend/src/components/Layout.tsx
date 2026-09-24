@@ -1,0 +1,115 @@
+import type { ComponentType } from "react";
+import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import clsx from "clsx";
+import { useAuthStore } from "../store/auth";
+import { roleLabel } from "../lib/format";
+import { IconAlert, IconBox, IconCart, IconCash, IconGrid, IconLogout, IconTruck, IconUsers, IconWrenchBolt } from "./icons";
+import { useQuery } from "@tanstack/react-query";
+import { getCurrentRegister } from "../api/cash";
+import type { RoleName } from "../types";
+
+interface NavItem {
+  to: string;
+  label: string;
+  icon: ComponentType<{ className?: string }>;
+  roles?: RoleName[];
+}
+
+const NAV_ITEMS: NavItem[] = [
+  { to: "/dashboard", label: "Tablero", icon: IconGrid, roles: ["administrador", "gerencia"] },
+  { to: "/pos", label: "Punto de venta", icon: IconCart, roles: ["administrador", "gerencia", "cajero"] },
+  { to: "/caja", label: "Caja", icon: IconCash, roles: ["administrador", "gerencia", "cajero"] },
+  { to: "/inventario", label: "Inventario", icon: IconBox, roles: ["administrador", "gerencia", "bodega", "compras", "cajero"] },
+  { to: "/clientes", label: "Clientes", icon: IconUsers, roles: ["administrador", "gerencia", "cajero"] },
+  { to: "/proveedores", label: "Proveedores", icon: IconTruck, roles: ["administrador", "gerencia", "compras"] },
+];
+
+export function Layout() {
+  const { user, logout } = useAuthStore();
+  const navigate = useNavigate();
+
+  const { data: register } = useQuery({
+    queryKey: ["current-register"],
+    queryFn: getCurrentRegister,
+    enabled: !!user && ["administrador", "gerencia", "cajero"].includes(user.role.name),
+    refetchInterval: 30000,
+  });
+
+  const visibleItems = NAV_ITEMS.filter((item) => !item.roles || (user && item.roles.includes(user.role.name)));
+
+  function handleLogout() {
+    logout();
+    navigate("/login");
+  }
+
+  return (
+    <div className="flex min-h-screen">
+      <aside className="flex w-60 shrink-0 flex-col justify-between bg-steel text-white/90">
+        <div>
+          <div className="flex items-center gap-2 px-5 py-6">
+            <IconWrenchBolt className="h-6 w-6 text-accent" />
+            <span className="font-display text-lg font-bold tracking-tight text-white">KEPLER</span>
+          </div>
+          <nav className="flex flex-col gap-0.5 px-3">
+            {visibleItems.map((item) => (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                className={({ isActive }) =>
+                  clsx(
+                    "flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium transition-colors",
+                    isActive ? "bg-white/10 text-white" : "text-white/70 hover:bg-white/5 hover:text-white",
+                  )
+                }
+              >
+                <item.icon className="h-4.5 w-4.5" />
+                {item.label}
+              </NavLink>
+            ))}
+          </nav>
+        </div>
+
+        <div className="border-t border-white/10 px-5 py-4">
+          <div className="mb-3 flex items-center justify-between text-xs text-white/60">
+            <span>Caja</span>
+            {register ? (
+              <span className="inline-flex items-center gap-1 rounded-full bg-success/20 px-2 py-0.5 font-semibold text-success">
+                <span className="h-1.5 w-1.5 rounded-full bg-success" /> Abierta
+              </span>
+            ) : (
+              <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2 py-0.5 font-semibold text-white/60">
+                Cerrada
+              </span>
+            )}
+          </div>
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm font-semibold text-white">{user?.full_name}</p>
+              <p className="text-xs text-white/50">{user && roleLabel(user.role.name)}</p>
+            </div>
+            <button
+              onClick={handleLogout}
+              className="rounded-md p-2 text-white/60 transition-colors hover:bg-white/10 hover:text-white"
+              title="Cerrar sesion"
+            >
+              <IconLogout className="h-4.5 w-4.5" />
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <main className="flex-1 overflow-y-auto">
+        <Outlet />
+      </main>
+    </div>
+  );
+}
+
+export function LowStockBadge({ count }: { count: number }) {
+  if (count === 0) return null;
+  return (
+    <span className="inline-flex items-center gap-1.5 rounded-full bg-warning-soft px-2.5 py-1 text-xs font-semibold text-warning">
+      <IconAlert className="h-3.5 w-3.5" /> {count} con stock bajo
+    </span>
+  );
+}

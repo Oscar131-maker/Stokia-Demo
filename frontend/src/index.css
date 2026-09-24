@@ -1,0 +1,62 @@
+@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap");
+@import "tailwindcss";
+
+@theme {
+  --color-canvas: #f3f1ea;
+  --color-surface: #ffffff;
+  --color-ink: #1c1b19;
+  --color-body: #4a4740;
+  --color-muted: #8a8478;
+  --color-steel: #3e4c59;
+  --color-steel-dark: #2b3640;
+  --color-accent: #e8590c;
+  --color-accent-active: #c94a08;
+  --color-accent-soft: #fbe3d1;
+  --color-success: #2f8132;
+  --color-success-soft: #e2f0e0;
+  --color-warning: #c98a02;
+  --color-warning-soft: #fbedc9;
+  --color-danger: #c1361b;
+  --color-danger-soft: #f9dcd3;
+  --color-hairline: #ddd8cc;
+
+  --font-display: "Space Grotesk", "Inter", sans-serif;
+  --font-sans: "Inter", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+@layer base {
+  body {
+    @apply bg-canvas text-ink font-sans antialiased;
+    background-image: linear-gradient(var(--color-hairline) 1px, transparent 1px),
+      linear-gradient(90deg, var(--color-hairline) 1px, transparent 1px);
+    background-size: 28px 28px;
+    background-attachment: fixed;
+    background-position: -1px -1px;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
+  }
+}
+
+@layer components {
+  /* Elemento firma: "etiqueta colgante" de ferreteria, con agujero perforado.
+     Se usa para todos los codigos internos de producto (SKU) en la app. */
+  .sku-tag {
+    display: inline-flex;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.03em;
+    line-height: 1;
+    padding: 0.4rem 0.55rem 0.4rem 1.15rem;
+    background-color: var(--color-steel-dark);
+    color: #fff;
+    border-radius: 3px;
+    -webkit-mask-image: radial-gradient(circle 2.5px at 0.55rem 50%, transparent 2.4px, black 2.5px);
+    mask-image: radial-gradient(circle 2.5px at 0.55rem 50%, transparent 2.4px, black 2.5px);
+  }
+}
