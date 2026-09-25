@@ -3,9 +3,31 @@ import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
+from starlette.exceptions import HTTPException
+from starlette.types import Scope
 
 from app.api.v1.router import api_router
 from app.core.config import settings
+
+
+class SPAStaticFiles(StaticFiles):
+    """StaticFiles con fallback a index.html para rutas de React Router.
+
+    `StaticFiles(html=True)` de Starlette solo sirve `index.html` para "/"
+    o para directorios; para una ruta arbitraria del lado del cliente (p.ej.
+    `/login` o `/pos` al recargar la pagina) devuelve 404 en vez del SPA.
+    Esta subclase intercepta ese 404 y sirve `index.html`, dejando que React
+    Router resuelva la ruta en el navegador.
+    """
+
+    async def get_response(self, path: str, scope: Scope):
+        try:
+            return await super().get_response(path, scope)
+        except HTTPException as exc:
+            if exc.status_code != 404 or path.startswith("api/"):
+                raise
+            return await super().get_response("index.html", scope)
+
 
 app = FastAPI(title=settings.PROJECT_NAME)
 
@@ -24,14 +46,21 @@ app.add_middleware(
 
 app.include_router(api_router)
 
-# Sirve el build de React (frontend) desde la misma aplicacion en produccion.
-# Si el directorio dist/ existe, FastAPI lo monta como archivos estaticos.
-dist_dir = os.path.join(os.path.dirname(__file__), "..", "dist")
-if os.path.isdir(dist_dir):
-    app.mount("/", StaticFiles(directory=dist_dir, html=True), name="static")
-
 
 @app.get("/health", tags=["health"])
 async def health_check() -> dict[str, str]:
     """Endpoint simple de salud para verificar que la app y su configuracion cargan bien."""
     return {"status": "ok", "environment": settings.ENVIRONMENT}
+
+
+# Sirve el build de React (frontend) desde la misma aplicacion en produccion.
+# Si el directorio dist/ existe, FastAPI lo monta como archivos estaticos.
+# IMPORTANTE: este mount("/") debe registrarse DESPUES de todas las rutas de la
+# API y del healthcheck, ya que Starlette hace matching de rutas en el orden en
+# que se registran: un Mount en "/" coincide con cualquier path y, si se
+# registrara antes, "secuestraria" rutas como /health o /api/v1/* devolviendo
+# 404 en vez de dejar que la ruta especifica las responda (esto rompio el
+# healthcheck de Railway, que depende de /health).
+dist_dir = os.path.join(os.path.dirname(__file__), "..", "dist")
+if os.path.isdir(dist_dir):
+    app.mount("/", SPAStaticFiles(directory=dist_dir, html=True), name="static")
