@@ -116,6 +116,16 @@ docker run -d --name kepler_pg_tmp -e POSTGRES_USER=kepler_user -e POSTGRES_PASS
 Ver guía completa en [`RAILWAY.md`](./RAILWAY.md). Resumen de los cambios que se hicieron al código para soportarlo:
 - `backend/app/core/config.py`: `DATABASE_URL` ahora es una única variable de la que se derivan `async_database_url` (asyncpg, runtime) y `sync_database_url` (psycopg2, Alembic) — compatible directo con la variable que inyecta el plugin de Postgres de Railway.
 - `backend/app/main.py`: CORS ahora usa `settings.cors_origins_list` (poblado por la variable `CORS_ORIGINS`, coma-separada) en vez de bloquear todo en producción.
-- `backend/railway.json` + `backend/.python-version`: build/start command explícitos (migraciones + seed de roles/admin + uvicorn en `$PORT`).
+- `backend/.python-version`: fija la versión de Python para entornos locales (el `Dockerfile` usa `python:3.13-slim` explícitamente, independiente de este archivo).
 - `frontend/src/api/client.ts`: `baseURL` usa `VITE_API_URL` si está definida (build de producción), o el proxy de Vite (`/api/v1`) en desarrollo.
-- `frontend/railway.json` + dependencia `serve`: sirve el `dist/` estático generado por `vite build` con fallback SPA para las rutas de React Router.
+- Nota: `backend/railway.json` y `frontend/railway.json` (de una arquitectura anterior de dos servicios) se eliminaron — el único `railway.json` vigente es el de la raíz del repo, usado por el servicio monolito.
+
+### Bug de deployment resuelto: `/health` devolvía 404 y Railway nunca marcaba el deploy como exitoso
+
+En `backend/app/main.py`, `app.mount("/", StaticFiles(...))` se registraba **antes** que la ruta `@app.get("/health")`. Starlette hace matching de rutas en el orden en que se registran, y un `Mount("/")` coincide con *cualquier* path — así que interceptaba `/health` (y cualquier `/api/v1/...` no registrado) antes de llegar a la ruta específica, devolviendo siempre 404. Railway usa `/health` como `healthcheckPath` (ver `railway.json` en la raíz), así que el contenedor arrancaba bien pero el deploy se marcaba como fallido indefinidamente.
+
+Fix: la ruta `/health` (y en general cualquier ruta de la API) debe registrarse **antes** de `app.mount("/", ...)`. Además, `StaticFiles(html=True)` de Starlette *no* hace fallback a `index.html` para rutas arbitrarias de React Router (solo para `/` y directorios) — se agregó una subclase `SPAStaticFiles` que captura el `HTTPException(404)` de `StaticFiles.get_response` y sirve `index.html` como fallback, excluyendo paths que empiezan con `api/` para no enmascarar errores reales de la API.
+
+**Cómo se verificó** (sin depender de los logs de Railway, que resultaron confusos — ver nota abajo): se reprodujo el build y arranque completo con Docker local (`docker build -f Dockerfile .` desde la raíz del repo) contra un Postgres real (`postgres:16-alpine` temporal), confirmando `/health` → 200, `/` → 200, rutas de React Router (`/login`, `/pos`) → 200, `/api/v1/auth/login` con credenciales reales → 200 con JWT válido, y `/api/v1/<ruta-inexistente>` → 404 (no enmascarado por el fallback SPA).
+
+**Nota sobre logs de Railway**: en la UI de Railway, cada servicio (Postgres, la app) tiene sus propios logs — es fácil confundirse y mirar los logs del plugin de Postgres (arranque de `initdb`, generación de certificados SSL con `openssl`, etc., que Railway etiqueta como `[error]` aunque sean informativos) pensando que son los de la app. Si un deploy falla, siempre verificar los logs del servicio correcto (la tarjeta con el nombre del repo/app, no la tarjeta "Postgres"), y ante la duda, reproducir el build+arranque con Docker local contra un Postgres temporal es más confiable que interpretar los logs de Railway.
