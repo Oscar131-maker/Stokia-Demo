@@ -1,5 +1,7 @@
+import re
 from functools import lru_cache
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -28,6 +30,17 @@ class Settings(BaseSettings):
     # Lista de origenes permitidos por CORS separados por coma (p.ej. la URL publica
     # del frontend en Railway). En desarrollo se permite cualquier origen.
     CORS_ORIGINS: str = ""
+
+    @field_validator("DATABASE_URL", mode="before")
+    @classmethod
+    def validate_database_url(cls, value: str) -> str:
+        if not value or not value.strip() or "://" not in value:
+            raise ValueError(
+                "DATABASE_URL no esta configurada. "
+                "En Railway asegurate de crear y vincular el plugin PostgreSQL "
+                "y agregar la variable DATABASE_URL con la conexion."
+            )
+        return value.strip()
 
     @staticmethod
     def _with_driver(url: str, driver: str) -> str:
