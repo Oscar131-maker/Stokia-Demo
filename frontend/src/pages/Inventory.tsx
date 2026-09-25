@@ -1,15 +1,44 @@
 import { useEffect, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { listWarehouses, searchProducts } from "../api/catalog";
-import { getWarehouseInventory } from "../api/inventory";
+import toast from "react-hot-toast";
+import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
+import { listWarehouses, searchProducts, createProduct, updateProduct, listCategories, deactivateProduct } from "../api/catalog";
+import { getErrorMessage } from "../api/client";
+import { getWarehouseInventory, adjustStock, setMinStock } from "../api/inventory";
 import { SkuTag } from "../components/SkuTag";
 import { formatQuantity } from "../lib/format";
 import { IconBox } from "../components/icons";
+import type { Inventory as InventoryType, Product } from "../types";
+
+interface FormState {
+  code: string;
+  name: string;
+  category: string;
+  brand: string;
+  unit_of_measure: string;
+  base_cost: string;
+  quantity: string;
+  min_stock: string;
+  warehouse_id: string;
+}
+
+const EMPTY_FORM: FormState = {
+  code: "",
+  name: "",
+  category: "",
+  brand: "",
+  unit_of_measure: "UND",
+  base_cost: "0",
+  quantity: "0",
+  min_stock: "0",
+  warehouse_id: "",
+};
 
 export function InventoryPage() {
+  const queryClient = useQueryClient();
   const [warehouseId, setWarehouseId] = useState<string>("");
   const { data: warehouses } = useQuery({ queryKey: ["warehouses"], queryFn: listWarehouses });
   const { data: products } = useQuery({ queryKey: ["all-products"], queryFn: () => searchProducts("") });
+  const { data: categories } = useQuery({ queryKey: ["categories"], queryFn: listCategories });
 
   useEffect(() => {
     if (!warehouseId && warehouses && warehouses.length > 0) setWarehouseId(warehouses[0].id);
@@ -23,24 +52,174 @@ export function InventoryPage() {
 
   const productMap = new Map((products ?? []).map((p) => [p.id, p]));
 
+  const [isOpen, setIsOpen] = useState(false);
+  const [editingProduct, setEditingProduct] = useState<Product | null>(null);
+  const [editingItem, setEditingItem] = useState<InventoryType | null>(null);
+  const [form, setForm] = useState<FormState>(EMPTY_FORM);
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+
+  const createMutation = useMutation({
+    mutationFn: async () => {
+      if (!form.warehouse_id) {
+        throw new Error("Selecciona una bodega");
+      }
+      const product = await createProduct({
+        code: form.code,
+        name: form.name,
+        category: form.category || undefined,
+        brand: form.brand || undefined,
+        unit_of_measure: form.unit_of_measure,
+        base_cost: form.base_cost,
+      });
+      if (Number(form.quantity) > 0) {
+        await adjustStock({
+          product_id: product.id,
+          warehouse_id: form.warehouse_id,
+          quantity: form.quantity,
+          positive: true,
+          notes: "Stock inicial",
+        });
+      }
+    },
+    onSuccess: () => invalidateAndClose(),
+    onError: (error) => toast.error(getErrorMessage(error)),
+  });
+
+  const updateMutation = useMutation({
+    mutationFn: async () => {
+      if (!editingProduct || !editingItem) return;
+      await updateProduct(editingProduct.id, {
+        name: form.name,
+        category: form.category || undefined,
+        brand: form.brand || undefined,
+        unit_of_measure: form.unit_of_measure,
+      });
+
+      if (form.warehouse_id !== editingItem.warehouse_id) {
+        // Trasladar stock completo de la bodega anterior a la nueva
+        if (Number(editingItem.quantity) > 0) {
+          await adjustStock({
+            product_id: editingProduct.id,
+            warehouse_id: editingItem.warehouse_id,
+            quantity: editingItem.quantity,
+            positive: false,
+            notes: "Cambio de bodega - salida",
+          });
+          await adjustStock({
+            product_id: editingProduct.id,
+            warehouse_id: form.warehouse_id,
+            quantity: editingItem.quantity,
+            positive: true,
+            notes: "Cambio de bodega - entrada",
+          });
+        }
+        await setMinStock(form.warehouse_id, editingProduct.id, form.min_stock);
+      } else {
+        await setMinStock(editingItem.warehouse_id, editingProduct.id, form.min_stock);
+      }
+    },
+    onSuccess: () => invalidateAndClose(),
+    onError: (error) => toast.error(getErrorMessage(error)),
+  });
+
+  const deactivateMutation = useMutation({
+    mutationFn: async (ids: string[]) => {
+      for (const id of ids) {
+        await deactivateProduct(id);
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["all-products"] });
+      queryClient.invalidateQueries({ queryKey: ["inventory", warehouseId] });
+      setSelectedIds(new Set());
+    },
+  });
+
+  function invalidateAndClose() {
+    queryClient.invalidateQueries({ queryKey: ["all-products"] });
+    queryClient.invalidateQueries({ queryKey: ["inventory", warehouseId] });
+    setIsOpen(false);
+    setEditingProduct(null);
+    setEditingItem(null);
+    setForm(EMPTY_FORM);
+  }
+
+  function openCreate() {
+    setEditingProduct(null);
+    setForm({ ...EMPTY_FORM, warehouse_id: warehouses?.[0]?.id ?? "" });
+    setIsOpen(true);
+  }
+
+  function openEdit(product: Product, item: InventoryType) {
+    setEditingProduct(product);
+    setEditingItem(item);
+    setForm({
+      code: product.code,
+      name: product.name,
+      category: product.category ?? "",
+      brand: product.brand ?? "",
+      unit_of_measure: product.unit_of_measure,
+      base_cost: product.base_cost,
+      quantity: item.quantity,
+      min_stock: item.min_stock,
+      warehouse_id: item.warehouse_id,
+    });
+    setIsOpen(true);
+  }
+
+  const isEditing = !!editingProduct;
+
+  const allSelected = inventory && inventory.length > 0 && selectedIds.size === inventory.length;
+
+  function toggleSelect(id: string) {
+    const next = new Set(selectedIds);
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
+    setSelectedIds(next);
+  }
+
+  function toggleSelectAll() {
+    if (allSelected) {
+      setSelectedIds(new Set());
+    } else {
+      setSelectedIds(new Set((inventory ?? []).map((i) => i.product_id)));
+    }
+  }
+
   return (
-    <div className="mx-auto max-w-4xl px-8 py-10">
+    <div className="mx-auto max-w-5xl px-8 py-10">
       <header className="mb-8 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <IconBox className="h-6 w-6 text-accent" />
           <h1 className="font-display text-3xl font-bold text-ink">Inventario</h1>
         </div>
-        <select
-          value={warehouseId}
-          onChange={(e) => setWarehouseId(e.target.value)}
-          className="rounded-md border-2 border-hairline bg-surface px-3 py-2 text-sm outline-none focus:border-accent"
-        >
-          {warehouses?.map((w) => (
-            <option key={w.id} value={w.id}>
-              {w.name}
-            </option>
-          ))}
-        </select>
+        <div className="flex items-center gap-3">
+          {selectedIds.size > 0 && (
+            <button
+              onClick={() => deactivateMutation.mutate(Array.from(selectedIds))}
+              className="rounded-md bg-danger px-4 py-2 text-sm font-semibold text-white hover:bg-danger/90"
+            >
+              Eliminar {selectedIds.size}
+            </button>
+          )}
+          <button
+            onClick={openCreate}
+            className="rounded-md bg-accent px-4 py-2 text-sm font-semibold text-white hover:bg-accent/90"
+          >
+            Nuevo producto
+          </button>
+          <select
+            value={warehouseId}
+            onChange={(e) => setWarehouseId(e.target.value)}
+            className="rounded-md border-2 border-hairline bg-surface px-3 py-2 text-sm outline-none focus:border-accent"
+          >
+            {warehouses?.map((w) => (
+              <option key={w.id} value={w.id}>
+                {w.name}
+              </option>
+            ))}
+          </select>
+        </div>
       </header>
 
       <div className="rounded-lg border-2 border-hairline bg-surface p-6">
@@ -50,17 +229,35 @@ export function InventoryPage() {
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-hairline text-xs uppercase tracking-wide text-muted">
+                <th className="pb-2 pr-2">
+                  <input
+                    type="checkbox"
+                    checked={allSelected}
+                    onChange={toggleSelectAll}
+                    className="h-4 w-4 accent-accent"
+                  />
+                </th>
                 <th className="pb-2">Producto</th>
                 <th className="pb-2 text-right">Existencia</th>
                 <th className="pb-2 text-right">Minimo</th>
                 <th className="pb-2 text-right">Estado</th>
+                <th className="pb-2 text-right">Acciones</th>
               </tr>
             </thead>
             <tbody>
               {inventory?.map((item) => {
                 const product = productMap.get(item.product_id);
+                const checked = selectedIds.has(item.product_id);
                 return (
                   <tr key={item.id} className="border-b border-hairline/60 last:border-0">
+                    <td className="py-2.5 pr-2">
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={() => toggleSelect(item.product_id)}
+                        className="h-4 w-4 accent-accent"
+                      />
+                    </td>
                     <td className="py-2.5">
                       <div className="flex items-center gap-2">
                         <SkuTag>{product?.code ?? "?"}</SkuTag>
@@ -80,6 +277,16 @@ export function InventoryPage() {
                         </span>
                       )}
                     </td>
+                    <td className="py-2.5 text-right">
+                      {product && (
+                        <button
+                          onClick={() => openEdit(product, item)}
+                          className="text-xs font-semibold text-accent hover:underline"
+                        >
+                          Editar
+                        </button>
+                      )}
+                    </td>
                   </tr>
                 );
               })}
@@ -87,6 +294,172 @@ export function InventoryPage() {
           </table>
         )}
       </div>
+
+      {isOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4">
+          <div className="flex w-full max-w-2xl max-h-[85vh] flex-col rounded-lg border-2 border-hairline bg-surface shadow-xl">
+            <div className="border-b border-hairline p-4">
+              <h2 className="font-display text-xl font-bold text-ink">
+                {isEditing ? "Editar producto" : "Nuevo producto"}
+              </h2>
+            </div>
+            <div className="overflow-y-auto p-6">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                <Field label="Codigo" hint="Codigo unico del producto, ej. MART-001">
+                <input
+                  placeholder="MART-001"
+                  value={form.code}
+                  disabled={isEditing}
+                  onChange={(e) => setForm({ ...form, code: e.target.value })}
+                  className="w-full rounded-md border-2 border-hairline bg-surface px-3 py-2 text-sm outline-none focus:border-accent disabled:bg-hairline/30"
+                />
+              </Field>
+              <Field label="Nombre" hint="Nombre descriptivo, ej. Martillo de uña 16 oz">
+                <input
+                  placeholder="Martillo de uña 16 oz"
+                  value={form.name}
+                  onChange={(e) => setForm({ ...form, name: e.target.value })}
+                  className="w-full rounded-md border-2 border-hairline bg-surface px-3 py-2 text-sm outline-none focus:border-accent"
+                />
+              </Field>
+              <Field label="Categoria" hint="Selecciona la categoria del producto">
+                <select
+                  value={form.category}
+                  onChange={(e) => setForm({ ...form, category: e.target.value })}
+                  className="w-full rounded-md border-2 border-hairline bg-surface px-3 py-2 text-sm outline-none focus:border-accent"
+                >
+                  <option value="">Sin categoria</option>
+                  {categories?.map((c) => (
+                    <option key={c.id} value={c.name}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+              <Field label="Marca" hint="Marca o fabricante, ej. Truper">
+                <input
+                  placeholder="Truper"
+                  value={form.brand}
+                  onChange={(e) => setForm({ ...form, brand: e.target.value })}
+                  className="w-full rounded-md border-2 border-hairline bg-surface px-3 py-2 text-sm outline-none focus:border-accent"
+                />
+              </Field>
+              <Field label="Unidad de medida" hint="Como se vende: UND, CJA, GAL, KG, MTR">
+                <input
+                  placeholder="UND"
+                  value={form.unit_of_measure}
+                  onChange={(e) => setForm({ ...form, unit_of_measure: e.target.value })}
+                  className="w-full rounded-md border-2 border-hairline bg-surface px-3 py-2 text-sm outline-none focus:border-accent"
+                />
+              </Field>
+              {!isEditing && (
+                <Field label="Costo base" hint="Costo de compra por unidad, ej. 8.50">
+                  <input
+                    placeholder="8.50"
+                    type="number"
+                    step="0.01"
+                    value={form.base_cost}
+                    onChange={(e) => setForm({ ...form, base_cost: e.target.value })}
+                    className="w-full rounded-md border-2 border-hairline bg-surface px-3 py-2 text-sm outline-none focus:border-accent"
+                  />
+                </Field>
+              )}
+              {!isEditing && (
+                <Field label="Bodega" hint="Bodega donde ingresara el stock inicial">
+                  <select
+                    value={form.warehouse_id}
+                    onChange={(e) => setForm({ ...form, warehouse_id: e.target.value })}
+                    className="w-full rounded-md border-2 border-hairline bg-surface px-3 py-2 text-sm outline-none focus:border-accent"
+                  >
+                    {warehouses?.map((w) => (
+                      <option key={w.id} value={w.id}>
+                        {w.name}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+              )}
+              {!isEditing && (
+                <Field label="Existencia inicial" hint="Cantidad que ingresa a la bodega ahora, ej. 50">
+                  <input
+                    placeholder="50"
+                    type="number"
+                    step="0.01"
+                    value={form.quantity}
+                    onChange={(e) => setForm({ ...form, quantity: e.target.value })}
+                    className="w-full rounded-md border-2 border-hairline bg-surface px-3 py-2 text-sm outline-none focus:border-accent"
+                  />
+                </Field>
+              )}
+              {isEditing && (
+                <Field label="Bodega" hint="Cambiar la bodega donde esta el stock">
+                  <select
+                    value={form.warehouse_id}
+                    onChange={(e) => setForm({ ...form, warehouse_id: e.target.value })}
+                    className="w-full rounded-md border-2 border-hairline bg-surface px-3 py-2 text-sm outline-none focus:border-accent"
+                  >
+                    {warehouses?.map((w) => (
+                      <option key={w.id} value={w.id}>
+                        {w.name}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+              )}
+                <Field label="Stock minimo" hint="Cantidad minima para alertar reabastecimiento, ej. 10">
+                  <input
+                    placeholder="10"
+                    type="number"
+                    step="0.01"
+                    value={form.min_stock}
+                    onChange={(e) => setForm({ ...form, min_stock: e.target.value })}
+                    className="w-full rounded-md border-2 border-hairline bg-surface px-3 py-2 text-sm outline-none focus:border-accent"
+                  />
+                </Field>
+              </div>
+            </div>
+            <div className="flex justify-end gap-3 border-t border-hairline p-4">
+              <button
+                onClick={() => setIsOpen(false)}
+                className="rounded-md border-2 border-hairline px-4 py-2 text-sm font-semibold text-ink hover:bg-hairline"
+              >
+                Cancelar
+              </button>
+              <button
+                onClick={() => (isEditing ? updateMutation.mutate() : createMutation.mutate())}
+                disabled={(!isEditing && !form.code) || !form.name || (isEditing ? updateMutation.isPending : createMutation.isPending)}
+                className="rounded-md bg-accent px-4 py-2 text-sm font-semibold text-white hover:bg-accent/90 disabled:opacity-50"
+              >
+                {isEditing
+                  ? updateMutation.isPending
+                    ? "Guardando..."
+                    : "Guardar cambios"
+                  : createMutation.isPending
+                    ? "Guardando..."
+                    : "Guardar"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Field({
+  label,
+  hint,
+  children,
+}: {
+  label: string;
+  hint: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div>
+      <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-muted">{label}</label>
+      {children}
+      <p className="mt-1 text-xs text-muted">{hint}</p>
     </div>
   );
 }

@@ -5,8 +5,10 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import get_db, require_roles
+from app.models.inventory import Inventory, Warehouse
 from app.models.product import Product, ProductPrice
 from app.models.user import RoleName
+from app.schemas.inventory import ProductInventoryRead
 from app.schemas.product import (
     ProductCreate,
     ProductPriceCreate,
@@ -83,6 +85,29 @@ async def update_product(
     await db.commit()
     await db.refresh(product)
     return product
+
+
+@router.get("/{product_id}/inventory", response_model=list[ProductInventoryRead])
+async def get_product_inventory(
+    product_id: uuid.UUID,
+    db: AsyncSession = Depends(get_db),
+    _current_user=Depends(require_roles(*_CAN_MANAGE_CATALOG, RoleName.BODEGA, RoleName.CAJERO)),
+) -> list[dict]:
+    await _get_product_or_404(db, product_id)
+    stmt = (
+        select(Inventory.warehouse_id, Warehouse.name, Inventory.quantity)
+        .join(Warehouse, Warehouse.id == Inventory.warehouse_id)
+        .where(Inventory.product_id == product_id)
+    )
+    result = await db.execute(stmt.order_by(Warehouse.name))
+    return [
+        {
+            "warehouse_id": warehouse_id,
+            "warehouse_name": name,
+            "quantity": quantity,
+        }
+        for warehouse_id, name, quantity in result.all()
+    ]
 
 
 @router.post("/prices", response_model=ProductPriceRead, status_code=status.HTTP_201_CREATED)

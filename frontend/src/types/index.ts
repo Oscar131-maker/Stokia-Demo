@@ -26,6 +26,13 @@ export interface Product {
   active: boolean;
 }
 
+export interface Category {
+  id: string;
+  name: string;
+  description: string | null;
+  active: boolean;
+}
+
 export interface Warehouse {
   id: string;
   code: string;
@@ -41,6 +48,12 @@ export interface Inventory {
   quantity: string;
   min_stock: string;
   is_low_stock: boolean;
+}
+
+export interface ProductInventoryItem {
+  warehouse_id: string;
+  warehouse_name: string;
+  quantity: string;
 }
 
 export interface Customer {
@@ -105,6 +118,7 @@ export interface TransactionItem {
   unit_price: string;
   discount: string;
   subtotal: string;
+  product: Product | null;
 }
 
 export interface Payment {
@@ -131,6 +145,7 @@ export interface Transaction {
   total: string;
   notes: string | null;
   created_at: string;
+  warehouse: Warehouse | null;
   items: TransactionItem[];
   payments: Payment[];
 }

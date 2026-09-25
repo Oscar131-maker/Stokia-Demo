@@ -15,6 +15,7 @@ from app.schemas.inventory import (
     StockAdjustment,
     WarehouseCreate,
     WarehouseRead,
+    WarehouseUpdate,
 )
 from app.models.inventory import Kardex, MovementType
 from app.services.exceptions import InsufficientStockError
@@ -47,6 +48,48 @@ async def create_warehouse(
     await db.commit()
     await db.refresh(warehouse)
     return warehouse
+
+
+@router.get("/{warehouse_id}", response_model=WarehouseRead)
+async def get_warehouse(
+    warehouse_id: uuid.UUID,
+    db: AsyncSession = Depends(get_db),
+    _current_user=Depends(require_roles(*_CAN_MANAGE)),
+) -> Warehouse:
+    warehouse = await db.get(Warehouse, warehouse_id)
+    if warehouse is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Bodega no encontrada")
+    return warehouse
+
+
+@router.patch("/{warehouse_id}", response_model=WarehouseRead)
+async def update_warehouse(
+    warehouse_id: uuid.UUID,
+    payload: WarehouseUpdate,
+    db: AsyncSession = Depends(get_db),
+    _current_user=Depends(require_roles(*_CAN_MANAGE)),
+) -> Warehouse:
+    warehouse = await db.get(Warehouse, warehouse_id)
+    if warehouse is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Bodega no encontrada")
+    for field, value in payload.model_dump(exclude_unset=True).items():
+        setattr(warehouse, field, value)
+    await db.commit()
+    await db.refresh(warehouse)
+    return warehouse
+
+
+@router.delete("/{warehouse_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_warehouse(
+    warehouse_id: uuid.UUID,
+    db: AsyncSession = Depends(get_db),
+    _current_user=Depends(require_roles(*_CAN_MANAGE)),
+) -> None:
+    warehouse = await db.get(Warehouse, warehouse_id)
+    if warehouse is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Bodega no encontrada")
+    warehouse.active = False
+    await db.commit()
 
 
 @router.get("/{warehouse_id}/inventory", response_model=list[InventoryRead])

@@ -8,6 +8,8 @@ import { Dashboard } from "./pages/Dashboard";
 import { Pos } from "./pages/Pos";
 import { Cash } from "./pages/Cash";
 import { InventoryPage } from "./pages/Inventory";
+import { CategoriesPage } from "./pages/Categories";
+import { WarehousesPage } from "./pages/Warehouses";
 import { Customers } from "./pages/Customers";
 import { Suppliers } from "./pages/Suppliers";
 import { useAuthStore } from "./store/auth";
@@ -38,6 +40,8 @@ export default function App() {
             <Route path="/pos" element={<Pos />} />
             <Route path="/caja" element={<Cash />} />
             <Route path="/inventario" element={<InventoryPage />} />
+            <Route path="/categorias" element={<CategoriesPage />} />
+            <Route path="/bodegas" element={<WarehousesPage />} />
             <Route path="/clientes" element={<Customers />} />
             <Route path="/proveedores" element={<Suppliers />} />
             <Route path="/" element={<Navigate to="/dashboard" replace />} />

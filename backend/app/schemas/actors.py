@@ -31,6 +31,18 @@ class CustomerRead(BaseModel):
     active: bool
 
 
+class CustomerUpdate(BaseModel):
+    business_name: str | None = Field(default=None, max_length=200)
+    tax_id: str | None = Field(default=None, max_length=20)
+    contact_name: str | None = None
+    phone: str | None = None
+    email: EmailStr | None = None
+    address: str | None = None
+    customer_type: CustomerType | None = None
+    credit_terms_days: int | None = None
+    active: bool | None = None
+
+
 class SupplierCreate(BaseModel):
     business_name: str = Field(max_length=200)
     tax_id: str = Field(max_length=20)
@@ -51,3 +63,13 @@ class SupplierRead(BaseModel):
     email: EmailStr | None
     address: str | None
     active: bool
+
+
+class SupplierUpdate(BaseModel):
+    business_name: str | None = Field(default=None, max_length=200)
+    tax_id: str | None = Field(default=None, max_length=20)
+    contact_name: str | None = None
+    phone: str | None = None
+    email: EmailStr | None = None
+    address: str | None = None
+    active: bool | None = None

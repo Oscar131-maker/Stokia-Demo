@@ -20,6 +20,8 @@ const NAV_ITEMS: NavItem[] = [
   { to: "/pos", label: "Punto de venta", icon: IconCart, roles: ["administrador", "gerencia", "cajero"] },
   { to: "/caja", label: "Caja", icon: IconCash, roles: ["administrador", "gerencia", "cajero"] },
   { to: "/inventario", label: "Inventario", icon: IconBox, roles: ["administrador", "gerencia", "bodega", "compras", "cajero"] },
+  { to: "/categorias", label: "Categorias", icon: IconBox, roles: ["administrador", "gerencia", "bodega", "compras"] },
+  { to: "/bodegas", label: "Bodegas", icon: IconBox, roles: ["administrador", "gerencia", "bodega"] },
   { to: "/clientes", label: "Clientes", icon: IconUsers, roles: ["administrador", "gerencia", "cajero"] },
   { to: "/proveedores", label: "Proveedores", icon: IconTruck, roles: ["administrador", "gerencia", "compras"] },
 ];

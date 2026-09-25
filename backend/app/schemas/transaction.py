@@ -10,6 +10,8 @@ from app.models.transaction import (
     TransactionStatus,
     TransactionType,
 )
+from app.schemas.product import ProductRead
+from app.schemas.inventory import WarehouseRead
 
 
 class SaleItemCreate(BaseModel):
@@ -104,4 +106,41 @@ class TransactionRead(BaseModel):
     notes: str | None
     created_at: datetime
     items: list[TransactionItemRead]
+    payments: list[PaymentRead]
+
+
+class CustomerSaleItemRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    product_id: uuid.UUID
+    quantity: Decimal
+    unit_cost: Decimal
+    unit_price: Decimal
+    discount: Decimal
+    subtotal: Decimal
+    product: ProductRead | None = None
+
+
+class CustomerSaleRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    transaction_type: TransactionType
+    document_type: SalesDocumentType | None
+    status: TransactionStatus
+    document_number: str | None
+    customer_id: uuid.UUID | None
+    supplier_id: uuid.UUID | None
+    warehouse_id: uuid.UUID
+    cash_register_id: uuid.UUID | None
+    user_id: uuid.UUID
+    subtotal: Decimal
+    discount: Decimal
+    tax: Decimal
+    total: Decimal
+    notes: str | None
+    created_at: datetime
+    warehouse: WarehouseRead | None = None
+    items: list[CustomerSaleItemRead]
     payments: list[PaymentRead]

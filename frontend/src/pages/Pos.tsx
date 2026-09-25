@@ -57,6 +57,7 @@ export function Pos() {
   const total = subtotal;
   const paidTotal = payments.reduce((acc, p) => acc + (Number.isFinite(p.amount) ? p.amount : 0), 0);
   const remaining = total - paidTotal;
+  const change = remaining < 0 ? -remaining : 0;
 
   function handleAddProduct(product: Product) {
     addProduct(product, Number(product.base_cost));
@@ -75,9 +76,20 @@ export function Pos() {
       toast.error("Agrega al menos un producto");
       return;
     }
-    if (documentType === "venta" && Math.abs(remaining) > 0.009) {
-      toast.error(`Los pagos deben sumar exactamente ${formatMoney(total)}`);
-      return;
+
+    let salePayments = payments;
+    if (documentType === "venta") {
+      if (remaining > 0.009) {
+        toast.error(`Faltan ${formatMoney(remaining)} para completar el pago`);
+        return;
+      }
+      if (remaining < -0.009) {
+        if (payments.length > 1) {
+          toast.error("En pago mixto los pagos deben sumar exactamente el total");
+          return;
+        }
+        salePayments = [{ ...payments[0], amount: total }];
+      }
     }
 
     setSubmitting(true);
@@ -87,9 +99,10 @@ export function Pos() {
         warehouseId,
         customerId,
         lines,
-        payments: documentType === "venta" ? payments : [],
+        payments: documentType === "venta" ? salePayments : [],
       });
-      toast.success(`${DOCUMENT_LABELS[documentType]} registrada: ${formatMoney(transaction.total)}`);
+      const changeMsg = change > 0.009 ? ` (cambio ${formatMoney(change)})` : "";
+      toast.success(`${DOCUMENT_LABELS[documentType]} registrada: ${formatMoney(transaction.total)}${changeMsg}`);
       clear();
       setPayments([{ method: "efectivo", amount: 0 }]);
     } catch (error) {
@@ -279,8 +292,12 @@ export function Pos() {
               >
                 + agregar otro metodo de pago
               </button>
-              <div className={`text-right text-xs font-semibold ${Math.abs(remaining) > 0.009 ? "text-danger" : "text-success"}`}>
-                {Math.abs(remaining) > 0.009 ? `Falta ${formatMoney(remaining)}` : "Pago completo"}
+              <div className={`text-right text-xs font-semibold ${remaining > 0.009 ? "text-danger" : remaining < -0.009 ? "text-accent" : "text-success"}`}>
+                {remaining > 0.009
+                  ? `Falta ${formatMoney(remaining)}`
+                  : remaining < -0.009
+                    ? `Cambio ${formatMoney(change)}`
+                    : "Pago completo"}
               </div>
             </div>
           )}

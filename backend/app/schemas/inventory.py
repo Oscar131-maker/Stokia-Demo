@@ -23,6 +23,13 @@ class WarehouseRead(BaseModel):
     active: bool
 
 
+class WarehouseUpdate(BaseModel):
+    code: str | None = Field(default=None, max_length=20)
+    name: str | None = Field(default=None, max_length=150)
+    address: str | None = None
+    active: bool | None = None
+
+
 class InventoryRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -46,6 +53,14 @@ class StockAdjustment(BaseModel):
     quantity: Decimal = Field(gt=0)
     positive: bool  # True = ajuste_positivo, False = ajuste_negativo
     notes: str | None = None
+
+
+class ProductInventoryRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    warehouse_id: uuid.UUID
+    warehouse_name: str
+    quantity: Decimal
 
 
 class KardexRead(BaseModel):
