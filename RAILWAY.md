@@ -1,5 +1,15 @@
 # Deployment en Railway
 
+> ## Solucion rapida al error `Railpack could not determine how to build the app`
+>
+> Si ves en los Build Logs algo como `Script start.sh not found` o `Railpack could not determine how to build the app`, el servicio no tiene bien configurado el **Root Directory**.
+>
+> Cada servicio debe apuntar **exclusivamente** a su subcarpeta:
+> - Backend → `Root Directory: backend`
+> - Frontend → `Root Directory: frontend`
+>
+> No despliegues el repo completo como un unico servicio.
+
 Este repo es un monorepo con dos servicios independientes (`backend/` y
 `frontend/`) mas una base de datos PostgreSQL. En Railway cada uno se despliega
 como un servicio separado dentro del mismo proyecto, cada uno apuntando a su
