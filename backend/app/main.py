@@ -1,5 +1,8 @@
+import os
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 
 from app.api.v1.router import api_router
 from app.core.config import settings
@@ -20,6 +23,12 @@ app.add_middleware(
 )
 
 app.include_router(api_router)
+
+# Sirve el build de React (frontend) desde la misma aplicacion en produccion.
+# Si el directorio dist/ existe, FastAPI lo monta como archivos estaticos.
+dist_dir = os.path.join(os.path.dirname(__file__), "..", "dist")
+if os.path.isdir(dist_dir):
+    app.mount("/", StaticFiles(directory=dist_dir, html=True), name="static")
 
 
 @app.get("/health", tags=["health"])
