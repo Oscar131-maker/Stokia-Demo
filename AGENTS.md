@@ -39,7 +39,7 @@ npm run dev   # http://localhost:5173, con proxy /api -> http://127.0.0.1:8000 (
 ```
 
 - Stack: Vite + React 19 + TypeScript + Tailwind CSS v4 (via `@tailwindcss/vite`, sin `tailwind.config.js`, tokens en `src/index.css` con `@theme`) + React Router + TanStack Query + Zustand + Axios.
-- Identidad visual pensada para el rubro (no plantilla SaaS genérica): paleta cálida tipo papel/concreto (`canvas`) con acento naranja de seguridad industrial (`accent`) y una barra lateral tipo estructura metálica (`steel`); tipografía `Space Grotesk` (encabezados) + `Inter` (cuerpo) + `JetBrains Mono` (códigos/cantidades/precios). Elemento firma: los códigos de producto se muestran como una "etiqueta colgante" perforada (`.sku-tag` en `src/index.css`), evocando las etiquetas de precio físicas de una ferretería.
+- Identidad visual pensada para el rubro (no plantilla SaaS genérica): paleta cálida tipo papel/concreto (`canvas`) con acento naranja de seguridad industrial (`accent`) y una barra lateral tipo estructura metálica (`steel`); tipografía `Poppins` (encabezados y cuerpo) + `JetBrains Mono` (códigos/cantidades/precios). Elemento firma: los códigos de producto se muestran como una "etiqueta colgante" perforada (`.sku-tag` en `src/index.css`), evocando las etiquetas de precio físicas de una ferretería.
 - En producción, `VITE_API_URL` (variable de build) define la URL absoluta del backend; en desarrollo se usa el proxy de Vite hacia `/api/v1`.
 
 ## Decisiones de arquitectura relevantes (Fase 1)
