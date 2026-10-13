@@ -50,7 +50,7 @@ export function Layout() {
         <div>
           <div className="flex items-center gap-2 px-5 py-6">
             <IconWrenchBolt className="h-6 w-6 text-accent" />
-            <span className="font-display text-lg font-bold tracking-tight text-white">KEPLER</span>
+            <span className="font-display text-lg font-bold tracking-tight text-white">STOKIA</span>
           </div>
           <nav className="flex flex-col gap-0.5 px-3">
             {visibleItems.map((item) => (

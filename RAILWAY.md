@@ -2,14 +2,14 @@
 
 Este repo se despliega como **un unico servicio**: el mismo contenedor corre el backend FastAPI y sirve el build de React desde el mismo puerto.
 
-Repo: https://github.com/Oscar131-maker/Kepler-Demo
+Repo: https://github.com/Oscar131-maker/Stokia-Demo
 
 ## Arquitectura
 
 ```
-Proyecto Railway "Kepler"
+Proyecto Railway "Stokia"
 ├── Postgres (plugin administrado)
-└── kepler-app (Docker monolito: backend + frontend en el mismo puerto)
+└── stokia-app (Docker monolito: backend + frontend en el mismo puerto)
 ```
 
 - La API esta en `/api/v1` y `/health`.
@@ -33,13 +33,13 @@ En el servicio de Railway agrega:
 | `ALGORITHM` | `HS256` |
 | `ACCESS_TOKEN_EXPIRE_MINUTES` | `480` |
 | `ENVIRONMENT` | `production` |
-| `KEPLER_ADMIN_PASSWORD` | contrasena fuerte para el usuario `admin` inicial |
+| `STOKIA_ADMIN_PASSWORD` | contrasena fuerte para el usuario `admin` inicial |
 
 `CORS_ORIGINS` se puede dejar vacio: al estar frontend y backend en el mismo origen no hay llamadas CORS.
 
 ## Pasos
 
-1. En [railway.app](https://railway.app), **New Project** → **Deploy from GitHub repo** → `Oscar131-maker/Kepler-Demo`.
+1. En [railway.app](https://railway.app), **New Project** → **Deploy from GitHub repo** → `Oscar131-maker/Stokia-Demo`.
 2. Dentro del proyecto, **New** → **Database** → **Add PostgreSQL**.
 3. **New** → **GitHub Repo** → mismo repo.
 4. En **Settings** del servicio:
@@ -54,4 +54,4 @@ En el servicio de Railway agrega:
 - Frontend: `https://<tu-dominio>.up.railway.app/`
 - Backend: `https://<tu-dominio>.up.railway.app/health`
 
-Inicia sesion con `admin` y la contrasena que pusiste en `KEPLER_ADMIN_PASSWORD` (o `ChangeMe123!` si no la definiste).
+Inicia sesion con `admin` y la contrasena que pusiste en `STOKIA_ADMIN_PASSWORD` (o `ChangeMe123!` si no la definiste).

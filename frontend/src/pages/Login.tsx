@@ -36,7 +36,7 @@ export function Login() {
             <IconWrenchBolt className="h-6 w-6 text-accent" />
           </div>
           <div>
-            <h1 className="font-display text-2xl font-bold text-ink">KEPLER</h1>
+            <h1 className="font-display text-2xl font-bold text-ink">STOKIA</h1>
             <p className="text-sm text-muted">Sistema de gestion para ferreteria</p>
           </div>
         </div>

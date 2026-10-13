@@ -1,6 +1,6 @@
 import os
 
-os.environ["DATABASE_URL"] = "postgresql://kepler_user:kepler_password@localhost:55432/kepler_ferreteria"
+os.environ["DATABASE_URL"] = "postgresql://stokia_user:stokia_password@localhost:55432/stokia_ferreteria"
 os.environ["ENVIRONMENT"] = "test"
 
 import pytest

@@ -24,7 +24,7 @@ async def seed() -> None:
         result = await db.execute(select(User).where(User.username == "admin"))
         if result.scalar_one_or_none() is None:
             admin_role = (await db.execute(select(Role).where(Role.name == RoleName.ADMINISTRADOR))).scalar_one()
-            admin_password = os.environ.get("KEPLER_ADMIN_PASSWORD", "ChangeMe123!")
+            admin_password = os.environ.get("STOKIA_ADMIN_PASSWORD", "ChangeMe123!")
             db.add(
                 User(
                     username="admin",

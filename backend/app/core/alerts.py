@@ -13,7 +13,7 @@ import logging
 import uuid
 from decimal import Decimal
 
-logger = logging.getLogger("kepler.alerts")
+logger = logging.getLogger("stokia.alerts")
 
 
 async def notify_low_stock(product_id: uuid.UUID, warehouse_id: uuid.UUID, current_qty: Decimal, min_stock: Decimal) -> None:

@@ -18,10 +18,10 @@ class Settings(BaseSettings):
 
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
-    PROJECT_NAME: str = "Kepler - Sistema Integral de Gestion para Ferreteria"
+    PROJECT_NAME: str = "Stokia - Sistema Integral de Gestion para Ferreteria"
     ENVIRONMENT: str = "development"
 
-    DATABASE_URL: str = "postgresql://kepler_user:kepler_password@localhost:5432/kepler_ferreteria"
+    DATABASE_URL: str = "postgresql://stokia_user:stokia_password@localhost:5432/stokia_ferreteria"
 
     SECRET_KEY: str = "change-this-secret-key-in-production"
     ALGORITHM: str = "HS256"

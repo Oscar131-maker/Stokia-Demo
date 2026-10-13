@@ -1,8 +1,8 @@
-# Kepler — Sistema Integral de Gestión para Ferretería
+# Stokia — Sistema Integral de Gestión para Ferretería
 
 Monorepo: `backend/` (Python + FastAPI + SQLAlchemy 2.0 async + PostgreSQL) y `frontend/` (React + Vite + Tailwind v4).
 
-Repo: https://github.com/Oscar131-maker/Kepler-Demo — guía de deployment en Railway: [`RAILWAY.md`](./RAILWAY.md).
+Repo: https://github.com/Oscar131-maker/Stokia-Demo — guía de deployment en Railway: [`RAILWAY.md`](./RAILWAY.md).
 
 ## Estado del proyecto
 
@@ -59,7 +59,7 @@ Se levantó un PostgreSQL 16 temporal vía Docker, se generó la migración con 
 
 Para repetir esta verificación en un entorno nuevo:
 ```powershell
-docker run -d --name kepler_pg_tmp -e POSTGRES_USER=kepler_user -e POSTGRES_PASSWORD=kepler_password -e POSTGRES_DB=kepler_ferreteria -p 55432:5432 postgres:16-alpine
+docker run -d --name stokia_pg_tmp -e POSTGRES_USER=stokia_user -e POSTGRES_PASSWORD=stokia_password -e POSTGRES_DB=stokia_ferreteria -p 55432:5432 postgres:16-alpine
 # ajustar .env para apuntar a localhost:55432
 .\venv\Scripts\python.exe -m alembic upgrade head
 ```
