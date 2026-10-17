@@ -20,9 +20,9 @@
   --color-danger-soft: #f9dcd3;
   --color-hairline: #ddd8cc;
 
-  --font-display: "Poppins", sans-serif;
-  --font-sans: "Poppins", sans-serif;
-  --font-mono: "Poppins", sans-serif;
+  --font-display: "Poppins";
+  --font-sans: "Poppins";
+  --font-mono: "Poppins";
 }
 
 @layer base {
