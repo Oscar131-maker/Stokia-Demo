@@ -26,15 +26,16 @@ test("flujo completo con productos reales", async ({ page }) => {
   // Seleccionar Bodega Principal
   await page.selectOption("select", { index: 1 });
 
-  await page.getByPlaceholder("Buscar por codigo o nombre...").fill("MART-001");
+  await page.getByPlaceholder("Buscar por codigo o nombre...").fill("MART-16OZ");
   await page.waitForTimeout(500);
-  await page.locator('button:has-text("MART-001")').click();
+  await page.locator('button:has-text("MART-16OZ")').click();
 
   // Cambiar cantidad a 2
   await page.getByRole("spinbutton").nth(0).fill("2");
 
-  // Pago con cambio: 2 * 8.50 = 17.00, paga con 50
-  await page.getByRole("spinbutton").nth(2).fill("50");
+  // Pago con cambio: paga con 50 (el monto exacto depende del precio resuelto)
+  // spinbuttons por linea: [cantidad, precio, descuento] y luego el pago
+  await page.getByRole("spinbutton").nth(3).fill("50");
 
   await page.waitForTimeout(500);
   await page.getByRole("button", { name: "Confirmar Venta" }).click();

@@ -673,10 +673,10 @@ function PriceHistoryTab({ product }: { product: Product }) {
   });
 
   const FIELD_LABELS: Record<string, string> = {
-    costo_base: "Costo base",
-    margen: "Margen",
-    precio_fijo: "Precio fijo",
-    lista_precios: "Lista de precios",
+    base_cost: "Costo base (CPP)",
+    profit_margin_percent: "Margen",
+    fixed_price: "Precio fijo",
+    price_list: "Lista de precios",
   };
 
   if (isLoading) return <p className="text-sm text-muted">Cargando historial...</p>;

@@ -45,7 +45,8 @@ test("flujo de caja: abrir, movimientos y cerrar", async ({ page }) => {
   await page.locator('input[type="number"]').nth(1).fill("115");
   await page.locator('button:has-text("Cerrar caja")').click();
   await expect(page.getByText("Caja cerrada")).toBeVisible();
-  await expect(page.getByText("Esperado")).toBeVisible();
-  await expect(page.getByText("Contado")).toBeVisible();
-  await expect(page.getByText("Diferencia")).toBeVisible();
+  // .first(): la tabla de historial de turnos tiene columnas con el mismo nombre
+  await expect(page.getByText("Esperado").first()).toBeVisible();
+  await expect(page.getByText("Contado").first()).toBeVisible();
+  await expect(page.getByText("Diferencia").first()).toBeVisible();
 });
