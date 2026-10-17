@@ -16,8 +16,9 @@ from app.models.transaction import (
 )
 from app.models.user import RoleName, User
 from app.schemas.transaction import SaleCreate, SaleHistoryRead, TransactionRead
+from app.services.audit_service import log_action
 from app.services.exceptions import BusinessRuleError
-from app.services.sales_service import create_sale
+from app.services.sales_service import create_sale, void_sale
 
 router = APIRouter(prefix="/sales", tags=["sales"])
 
@@ -37,6 +38,11 @@ async def register_sale(
     caja en un estado inconsistente."""
     try:
         transaction = await create_sale(db, current_user, payload, background_tasks)
+        await log_action(
+            db, user_id=current_user.id, action="crear", entity="sale",
+            entity_id=transaction.id,
+            detail=f"{payload.document_type.value} {transaction.document_number or ''} total {transaction.total}",
+        )
         await db.commit()
     except BusinessRuleError as exc:
         await db.rollback()
@@ -96,6 +102,47 @@ async def list_sales(
     stmt = stmt.order_by(Transaction.created_at.desc()).offset(offset).limit(limit)
     result = await db.execute(stmt)
     return list(result.scalars().all())
+
+
+@router.post("/{transaction_id}/void", response_model=SaleHistoryRead)
+async def void_sale_document(
+    transaction_id: uuid.UUID,
+    reason: str | None = Query(default=None, max_length=255),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_roles(RoleName.ADMINISTRADOR, RoleName.GERENCIA)),
+):
+    """Anula un documento del POS (requisito 3.6: control documental). Revierte
+    el inventario (kardex DEVOLUCION_CLIENTE) y, si el turno de caja sigue
+    abierto, registra el egreso del efectivo cobrado. Solo administrador y
+    gerencia pueden anular."""
+    stmt = (
+        select(Transaction)
+        .options(
+            selectinload(Transaction.items).selectinload(TransactionItem.product),
+            selectinload(Transaction.payments),
+            selectinload(Transaction.customer),
+            selectinload(Transaction.warehouse),
+            selectinload(Transaction.user),
+        )
+        .where(Transaction.id == transaction_id)
+    )
+    result = await db.execute(stmt)
+    transaction = result.scalar_one_or_none()
+    if transaction is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Documento no encontrado")
+
+    try:
+        await void_sale(db, current_user, transaction, reason)
+        await log_action(
+            db, user_id=current_user.id, action="anular", entity="sale",
+            entity_id=transaction.id, detail=f"{transaction.document_number or transaction.id}: {reason or 'sin motivo'}",
+        )
+        await db.commit()
+    except BusinessRuleError as exc:
+        await db.rollback()
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+
+    return transaction
 
 
 @router.get("/{transaction_id}", response_model=TransactionRead)

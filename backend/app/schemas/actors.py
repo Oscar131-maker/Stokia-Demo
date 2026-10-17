@@ -1,4 +1,6 @@
 import uuid
+from datetime import datetime
+from decimal import Decimal
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
@@ -73,3 +75,15 @@ class SupplierUpdate(BaseModel):
     email: EmailStr | None = None
     address: str | None = None
     active: bool | None = None
+
+
+class SupplierCostRow(BaseModel):
+    """Fila del comparativo de costos por proveedor (requisito 3.4)."""
+
+    supplier_id: uuid.UUID
+    supplier_name: str
+    last_cost: Decimal | None
+    avg_cost: Decimal | None
+    min_cost: Decimal | None
+    total_quantity: Decimal
+    last_purchase_at: datetime | None

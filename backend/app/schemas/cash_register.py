@@ -5,6 +5,7 @@ from decimal import Decimal
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.models.transaction import CashMovementType, CashRegisterStatus
+from app.schemas.user import UserRead
 
 
 class CashRegisterOpen(BaseModel):
@@ -51,3 +52,11 @@ class CashMovementRead(BaseModel):
     amount: Decimal
     concept: str
     created_at: datetime
+
+
+class CashRegisterHistoryRead(CashRegisterRead):
+    """Turno de caja enriquecido con los usuarios que lo abrieron/cerraron, para
+    el historial de cierres y arqueos (requisito 3.7)."""
+
+    opened_by: UserRead | None = None
+    closed_by: UserRead | None = None

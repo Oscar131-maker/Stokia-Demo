@@ -146,6 +146,7 @@ export interface Transaction {
   notes: string | null;
   created_at: string;
   customer?: Customer | null;
+  supplier?: Supplier | null;
   warehouse?: Warehouse | null;
   user?: User | null;
   items: TransactionItem[];
@@ -176,4 +177,116 @@ export interface DashboardSummary {
   top_productos: TopProductItem[];
   inventario_valorizado: string;
   productos_bajo_stock: LowStockItem[];
+}
+
+export type MovementType =
+  | "entrada_compra"
+  | "salida_venta"
+  | "ajuste_positivo"
+  | "ajuste_negativo"
+  | "devolucion_cliente"
+  | "devolucion_proveedor"
+  | "transferencia_entrada"
+  | "transferencia_salida";
+
+export interface KardexEntry {
+  id: string;
+  product_id: string;
+  warehouse_id: string;
+  movement_type: MovementType;
+  quantity: string;
+  unit_cost: string;
+  balance_after: string;
+  user_id: string;
+  reference_type: string;
+  reference_id: string | null;
+  notes: string | null;
+  created_at: string;
+  product: Product | null;
+  warehouse: Warehouse | null;
+  user: User | null;
+}
+
+export interface PriceList {
+  id: string;
+  name: string;
+  description: string | null;
+  active: boolean;
+}
+
+export interface ProductPrice {
+  id: string;
+  product_id: string;
+  price_list_id: string;
+  profit_margin_percent: string;
+  fixed_price: string | null;
+  final_price: string;
+  price_list: PriceList | null;
+}
+
+export interface CustomerSpecialPrice {
+  id: string;
+  product_id: string;
+  customer_id: string;
+  fixed_price: string;
+  valid_until: string | null;
+  product: Product | null;
+  customer: Customer | null;
+}
+
+export interface PriceHistoryEntry {
+  id: string;
+  product_id: string;
+  price_list_id: string | null;
+  changed_by_id: string;
+  field_changed: string;
+  previous_value: string | null;
+  new_value: string | null;
+  reason: string | null;
+  created_at: string;
+  changed_by: User | null;
+}
+
+export interface SupplierCostRow {
+  supplier_id: string;
+  supplier_name: string;
+  last_cost: string | null;
+  avg_cost: string | null;
+  min_cost: string | null;
+  total_quantity: string;
+  last_purchase_at: string | null;
+}
+
+export interface SupplierProductCost {
+  product_id: string;
+  product_code: string;
+  product_name: string;
+  last_cost: string | null;
+  avg_cost: string | null;
+  total_quantity: string;
+  last_purchase_at: string | null;
+}
+
+export interface CashRegisterHistory extends CashRegister {
+  opened_by: User | null;
+  closed_by: User | null;
+}
+
+export interface SalesReportRow {
+  key: string;
+  label: string;
+  transactions_count: number;
+  quantity: string;
+  total: string;
+}
+
+export interface AuditLogEntry {
+  id: string;
+  user_id: string;
+  action: string;
+  entity: string;
+  entity_id: string | null;
+  detail: string | null;
+  created_at: string;
+  user: User | null;
 }

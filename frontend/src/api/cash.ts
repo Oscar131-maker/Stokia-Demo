@@ -1,5 +1,5 @@
 import { apiClient } from "./client";
-import type { CashRegister } from "../types";
+import type { CashMovement, CashRegister, CashRegisterHistory, CashRegisterStatus } from "../types";
 
 export async function getCurrentRegister(): Promise<CashRegister | null> {
   const { data } = await apiClient.get("/cash-registers/current");
@@ -34,4 +34,18 @@ export async function createCashMovement(
     concept,
   });
   return data;
+}
+
+export async function listRegisters(filters: {
+  status?: CashRegisterStatus;
+  date_from?: string;
+  date_to?: string;
+} = {}): Promise<CashRegisterHistory[]> {
+  const { data } = await apiClient.get("/cash-registers/history", { params: filters });
+  return data as CashRegisterHistory[];
+}
+
+export async function getRegisterMovements(registerId: string): Promise<CashMovement[]> {
+  const { data } = await apiClient.get(`/cash-registers/${registerId}/movements`);
+  return data as CashMovement[];
 }

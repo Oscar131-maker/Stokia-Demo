@@ -7,6 +7,7 @@ from app.api.deps import get_db, require_roles
 from app.core.security import hash_password
 from app.models.user import Role, RoleName, User
 from app.schemas.user import RoleRead, UserCreate, UserRead
+from app.services.audit_service import log_action
 
 router = APIRouter(prefix="/users", tags=["users"])
 
@@ -24,7 +25,7 @@ async def list_roles(
 async def create_user(
     payload: UserCreate,
     db: AsyncSession = Depends(get_db),
-    _current_user=Depends(require_roles(RoleName.ADMINISTRADOR)),
+    _current_user: User = Depends(require_roles(RoleName.ADMINISTRADOR)),
 ) -> User:
     """Solo administradores pueden crear usuarios (requisito 3.9: control de acceso por modulo)."""
     result = await db.execute(select(Role).where(Role.name == payload.role_name))
@@ -44,6 +45,8 @@ async def create_user(
         role_id=role.id,
     )
     db.add(user)
+    await db.flush()
+    await log_action(db, user_id=_current_user.id, action="crear", entity="user", entity_id=user.id, detail=f"{user.username} ({user.full_name})")
     await db.commit()
 
     result = await db.execute(select(User).options(selectinload(User.role)).where(User.id == user.id))

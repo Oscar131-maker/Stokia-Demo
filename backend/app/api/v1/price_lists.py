@@ -6,8 +6,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import get_db, require_roles
 from app.models.product import PriceList
-from app.models.user import RoleName
+from app.models.user import RoleName, User
 from app.schemas.product import PriceListCreate, PriceListRead
+from app.services.audit_service import log_action
 
 router = APIRouter(prefix="/price-lists", tags=["price-lists"])
 
@@ -24,7 +25,7 @@ async def list_price_lists(db: AsyncSession = Depends(get_db)) -> list[PriceList
 async def create_price_list(
     payload: PriceListCreate,
     db: AsyncSession = Depends(get_db),
-    _current_user=Depends(require_roles(*_CAN_MANAGE_CATALOG)),
+    _current_user: User = Depends(require_roles(*_CAN_MANAGE_CATALOG)),
 ) -> PriceList:
     existing = await db.execute(select(PriceList).where(PriceList.name == payload.name))
     if existing.scalar_one_or_none() is not None:
@@ -32,6 +33,8 @@ async def create_price_list(
 
     price_list = PriceList(**payload.model_dump())
     db.add(price_list)
+    await db.flush()
+    await log_action(db, user_id=_current_user.id, action="crear", entity="price_list", entity_id=price_list.id, detail=price_list.name)
     await db.commit()
     await db.refresh(price_list)
     return price_list

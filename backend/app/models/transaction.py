@@ -50,6 +50,8 @@ class CashRegister(Base, TimestampMixin):
 
     movements: Mapped[list["CashMovement"]] = relationship(back_populates="cash_register", cascade="all, delete-orphan")
     transactions: Mapped[list["Transaction"]] = relationship(back_populates="cash_register")
+    opened_by: Mapped["User"] = relationship(foreign_keys=[opened_by_id])
+    closed_by: Mapped["User | None"] = relationship(foreign_keys=[closed_by_id])
 
     def __repr__(self) -> str:
         return f"<CashRegister {self.id} {self.status.value}>"

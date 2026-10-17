@@ -1,5 +1,19 @@
 import { apiClient } from "./client";
-import type { Category, Customer, Product, Supplier, Transaction, Warehouse } from "../types";
+import type {
+  Category,
+  Customer,
+  CustomerSpecialPrice,
+  PriceHistoryEntry,
+  PriceList,
+  Product,
+  ProductPrice,
+  Supplier,
+  SupplierCostRow,
+  SupplierProductCost,
+  Transaction,
+  User,
+  Warehouse,
+} from "../types";
 
 export async function searchProducts(q: string): Promise<Product[]> {
   const { data } = await apiClient.get("/products", { params: q ? { q } : {} });
@@ -138,4 +152,108 @@ export async function updateProduct(
 export async function deactivateProduct(productId: string): Promise<Product> {
   const { data } = await apiClient.patch(`/products/${productId}`, { active: false });
   return data as Product;
+}
+
+export async function listPriceLists(): Promise<PriceList[]> {
+  const { data } = await apiClient.get("/price-lists");
+  return data as PriceList[];
+}
+
+export async function listUsers(): Promise<User[]> {
+  const { data } = await apiClient.get("/users");
+  return data as User[];
+}
+
+export async function getProductPrices(productId: string): Promise<ProductPrice[]> {
+  const { data } = await apiClient.get(`/products/${productId}/prices`);
+  return data as ProductPrice[];
+}
+
+export async function assignProductPrice(payload: {
+  product_id: string;
+  price_list_id: string;
+  profit_margin_percent: string;
+  fixed_price?: string | null;
+}): Promise<ProductPrice> {
+  const { data } = await apiClient.post("/products/prices", payload);
+  return data as ProductPrice;
+}
+
+export async function updateProductPrice(
+  productPriceId: string,
+  payload: { profit_margin_percent?: string; fixed_price?: string | null; reason?: string }
+): Promise<ProductPrice> {
+  const { data } = await apiClient.patch(`/products/prices/${productPriceId}`, payload);
+  return data as ProductPrice;
+}
+
+export async function getPriceHistory(productId: string): Promise<PriceHistoryEntry[]> {
+  const { data } = await apiClient.get(`/products/${productId}/price-history`);
+  return data as PriceHistoryEntry[];
+}
+
+export async function getSpecialPrices(productId: string): Promise<CustomerSpecialPrice[]> {
+  const { data } = await apiClient.get(`/products/${productId}/special-prices`);
+  return data as CustomerSpecialPrice[];
+}
+
+export async function upsertSpecialPrice(payload: {
+  product_id: string;
+  customer_id: string;
+  fixed_price: string;
+  valid_until?: string | null;
+}): Promise<CustomerSpecialPrice> {
+  const { data } = await apiClient.post("/products/special-prices", payload);
+  return data as CustomerSpecialPrice;
+}
+
+export async function deleteSpecialPrice(id: string): Promise<void> {
+  await apiClient.delete(`/products/special-prices/${id}`);
+}
+
+export async function getSupplierPurchases(
+  supplierId: string,
+  filters: { date_from?: string; date_to?: string } = {}
+): Promise<Transaction[]> {
+  const { data } = await apiClient.get(`/suppliers/${supplierId}/purchases`, { params: filters });
+  return data as Transaction[];
+}
+
+export async function getSupplierCosts(supplierId: string): Promise<SupplierProductCost[]> {
+  const { data } = await apiClient.get(`/suppliers/${supplierId}/costs`);
+  return data as SupplierProductCost[];
+}
+
+export async function getCostComparison(productId: string): Promise<SupplierCostRow[]> {
+  const { data } = await apiClient.get(`/suppliers/cost-comparison/${productId}`);
+  return data as SupplierCostRow[];
+}
+
+export interface PurchasesFilters {
+  supplier_id?: string;
+  warehouse_id?: string;
+  date_from?: string;
+  date_to?: string;
+}
+
+export async function listPurchases(filters: PurchasesFilters = {}): Promise<Transaction[]> {
+  const { data } = await apiClient.get("/purchases", {
+    params: {
+      ...(filters.supplier_id ? { supplier_id: filters.supplier_id } : {}),
+      ...(filters.warehouse_id ? { warehouse_id: filters.warehouse_id } : {}),
+      ...(filters.date_from ? { date_from: filters.date_from } : {}),
+      ...(filters.date_to ? { date_to: filters.date_to } : {}),
+    },
+  });
+  return data as Transaction[];
+}
+
+export async function registerPurchase(payload: {
+  supplier_id: string;
+  warehouse_id: string;
+  items: { product_id: string; quantity: string; unit_cost: string }[];
+  notes?: string;
+}): Promise<Transaction> {
+  const { data } = await apiClient.post("/purchases", payload);
+  return data as Transaction;
 }

@@ -3,7 +3,7 @@ import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import clsx from "clsx";
 import { useAuthStore } from "../store/auth";
 import { roleLabel } from "../lib/format";
-import { IconAlert, IconBox, IconCart, IconCash, IconChevron, IconGrid, IconLogout, IconTruck, IconUsers, IconWrenchBolt } from "./icons";
+import { IconAlert, IconBox, IconCart, IconCash, IconChart, IconChevron, IconClipboard, IconGrid, IconLogout, IconShield, IconTag, IconTruck, IconUsers, IconWrenchBolt } from "./icons";
 import { useQuery } from "@tanstack/react-query";
 import { getCurrentRegister } from "../api/cash";
 import type { RoleName } from "../types";
@@ -34,11 +34,23 @@ const NAV_ITEMS: NavItem[] = [
     ],
   },
   { to: "/caja", label: "Caja", icon: IconCash, roles: ["administrador", "gerencia", "cajero"] },
+  { to: "/productos", label: "Productos", icon: IconTag, roles: ["administrador", "gerencia", "bodega", "compras"] },
   { to: "/inventario", label: "Inventario", icon: IconBox, roles: ["administrador", "gerencia", "bodega", "compras", "cajero"] },
-  { to: "/categorias", label: "Categorias", icon: IconBox, roles: ["administrador", "gerencia", "bodega", "compras"] },
+  {
+    to: "/compras",
+    label: "Compras",
+    icon: IconTruck,
+    roles: ["administrador", "gerencia", "compras"],
+    children: [
+      { to: "/compras", label: "Recepciones" },
+      { to: "/proveedores", label: "Proveedores" },
+    ],
+  },
+  { to: "/reportes", label: "Reportes", icon: IconChart, roles: ["administrador", "gerencia"] },
+  { to: "/auditoria", label: "Auditoria", icon: IconShield, roles: ["administrador", "gerencia"] },
+  { to: "/categorias", label: "Categorias", icon: IconClipboard, roles: ["administrador", "gerencia", "bodega", "compras"] },
   { to: "/bodegas", label: "Bodegas", icon: IconBox, roles: ["administrador", "gerencia", "bodega"] },
   { to: "/clientes", label: "Clientes", icon: IconUsers, roles: ["administrador", "gerencia", "cajero"] },
-  { to: "/proveedores", label: "Proveedores", icon: IconTruck, roles: ["administrador", "gerencia", "compras"] },
 ];
 
 export function Layout() {

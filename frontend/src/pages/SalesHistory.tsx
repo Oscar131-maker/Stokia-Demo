@@ -1,15 +1,20 @@
 import { useEffect, useMemo, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import toast from "react-hot-toast";
 import clsx from "clsx";
 import { listCustomers } from "../api/catalog";
-import { listSales } from "../api/sales";
+import { listSales, voidSale } from "../api/sales";
+import { getErrorMessage } from "../api/client";
 import { SkuTag } from "../components/SkuTag";
 import { formatMoney, formatQuantity } from "../lib/format";
+import { useAuthStore } from "../store/auth";
 import {
+  IconBan,
   IconCalendar,
   IconChevron,
   IconClose,
   IconHistory,
+  IconPrinter,
   IconReceipt,
   IconSearch,
 } from "../components/icons";
@@ -345,9 +350,74 @@ export function SalesHistory() {
         )}
       </div>
 
-      {viewing && <SaleDetailModal tx={viewing} onClose={() => setViewing(null)} />}
+      {viewing && (
+        <SaleDetailModal
+          tx={viewing}
+          onClose={() => setViewing(null)}
+          onVoided={(updated) => setViewing(updated)}
+        />
+      )}
     </div>
   );
+}
+
+// Reimpresion de documento (requisito 3.6): abre una ventana con formato de
+// recibo limpio y dispara el dialogo de impresion del navegador.
+function printDocument(tx: Transaction) {
+  const rows = tx.items
+    .map(
+      (item) => `<tr>
+        <td>${item.product?.name ?? item.product_id}</td>
+        <td style="text-align:right">${formatQuantity(item.quantity)}</td>
+        <td style="text-align:right">${formatMoney(item.unit_price)}</td>
+        <td style="text-align:right">${formatMoney(item.subtotal)}</td>
+      </tr>`,
+    )
+    .join("");
+
+  const payments = tx.payments
+    .map((p) => `<li>${PAYMENT_LABELS[p.method]}: ${formatMoney(p.amount)}${p.reference ? ` (ref ${p.reference})` : ""}</li>`)
+    .join("");
+
+  const html = `<!doctype html><html><head><meta charset="utf-8"><title>${docNumber(tx)}</title>
+  <style>
+    body { font-family: Arial, sans-serif; color: #1c1b19; max-width: 420px; margin: 24px auto; font-size: 13px; }
+    h1 { font-size: 18px; margin-bottom: 2px; }
+    .meta { color: #666; font-size: 12px; margin-bottom: 14px; }
+    table { width: 100%; border-collapse: collapse; margin: 12px 0; }
+    th { text-align: left; border-bottom: 1px solid #999; padding: 4px 0; font-size: 11px; text-transform: uppercase; }
+    td { padding: 4px 0; border-bottom: 1px dotted #ccc; }
+    .totals td { border: none; padding: 2px 0; }
+    .grand { font-size: 16px; font-weight: bold; border-top: 2px solid #1c1b19; padding-top: 6px; }
+    .voided { border: 2px solid #c1361b; color: #c1361b; padding: 4px 8px; display: inline-block; font-weight: bold; margin: 8px 0; }
+    ul { margin: 4px 0; padding-left: 16px; }
+  </style></head><body>
+  <h1>STOKIA Ferreteria</h1>
+  <p class="meta">${tx.document_type ? DOCUMENT_LABELS[tx.document_type] : "Documento"} ${docNumber(tx)} ·
+    ${new Date(tx.created_at).toLocaleString("es-EC")} · ${tx.warehouse?.name ?? ""}<br/>
+    Cliente: ${tx.customer?.business_name ?? "Consumidor final"} · Atendido por: ${tx.user?.full_name ?? "-"}</p>
+  ${tx.status === "anulada" ? '<span class="voided">ANULADA</span>' : ""}
+  <table><thead><tr><th>Producto</th><th style="text-align:right">Cant.</th><th style="text-align:right">P. unit.</th><th style="text-align:right">Subtotal</th></tr></thead>
+  <tbody>${rows}</tbody></table>
+  <table class="totals">
+    <tr><td>Subtotal</td><td style="text-align:right">${formatMoney(tx.subtotal)}</td></tr>
+    <tr><td>Descuento</td><td style="text-align:right">-${formatMoney(tx.discount)}</td></tr>
+    <tr><td>Impuesto</td><td style="text-align:right">${formatMoney(tx.tax)}</td></tr>
+    <tr><td class="grand">TOTAL</td><td class="grand" style="text-align:right">${formatMoney(tx.total)}</td></tr>
+  </table>
+  ${payments ? `<p style="margin-bottom:2px;font-weight:bold">Pagos</p><ul>${payments}</ul>` : ""}
+  ${tx.notes ? `<p class="meta">Notas: ${tx.notes}</p>` : ""}
+  </body></html>`;
+
+  const win = window.open("", "_blank", "width=480,height=640");
+  if (!win) {
+    toast.error("El navegador bloqueo la ventana de impresion");
+    return;
+  }
+  win.document.write(html);
+  win.document.close();
+  win.focus();
+  win.print();
 }
 
 function SummaryChip({ label, value, accent }: { label: string; value: string; accent?: boolean }) {
@@ -472,7 +542,33 @@ function EmptyState({ title, subtitle }: { title: string; subtitle: string }) {
   );
 }
 
-function SaleDetailModal({ tx, onClose }: { tx: Transaction; onClose: () => void }) {
+function SaleDetailModal({
+  tx,
+  onClose,
+  onVoided,
+}: {
+  tx: Transaction;
+  onClose: () => void;
+  onVoided: (tx: Transaction) => void;
+}) {
+  const queryClient = useQueryClient();
+  const user = useAuthStore((s) => s.user);
+  const canVoid = !!user && ["administrador", "gerencia"].includes(user.role.name);
+  const [showVoidForm, setShowVoidForm] = useState(false);
+  const [voidReason, setVoidReason] = useState("");
+
+  const voidMutation = useMutation({
+    mutationFn: () => voidSale(tx.id, voidReason || undefined),
+    onSuccess: (updated) => {
+      toast.success("Documento anulado");
+      queryClient.invalidateQueries({ queryKey: ["sales-history"] });
+      queryClient.invalidateQueries({ queryKey: ["current-register"] });
+      onVoided(updated);
+      setShowVoidForm(false);
+    },
+    onError: (error) => toast.error(getErrorMessage(error)),
+  });
+
   const { date, time } = formatDateTime(tx.created_at);
   const anulada = tx.status === "anulada";
   const itemCount = tx.items.reduce((acc, i) => acc + Number(i.quantity), 0);
@@ -605,12 +701,60 @@ function SaleDetailModal({ tx, onClose }: { tx: Transaction; onClose: () => void
           </div>
         </div>
 
-        <div className="flex items-center justify-between border-t border-hairline bg-canvas/40 px-5 py-3 text-xs text-muted">
+        <div className="flex items-center justify-between gap-3 border-t border-hairline bg-canvas/40 px-5 py-3 text-xs text-muted">
           <span>
             {tx.items.length} lineas · {formatQuantity(itemCount)} unidades
           </span>
-          <span className="font-mono">ID {tx.id}</span>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => printDocument(tx)}
+              className="inline-flex items-center gap-1.5 rounded-md border-2 border-hairline bg-surface px-3 py-1.5 text-xs font-semibold text-steel transition-colors hover:border-steel hover:text-ink"
+            >
+              <IconPrinter className="h-3.5 w-3.5" /> Imprimir
+            </button>
+            {canVoid && !anulada && (
+              <button
+                onClick={() => setShowVoidForm(true)}
+                className="inline-flex items-center gap-1.5 rounded-md bg-danger px-3 py-1.5 text-xs font-semibold text-white hover:bg-danger/90"
+              >
+                <IconBan className="h-3.5 w-3.5" /> Anular
+              </button>
+            )}
+          </div>
         </div>
+
+        {showVoidForm && (
+          <div className="border-t border-danger/30 bg-danger-soft/50 px-5 py-4">
+            <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-danger">
+              Anular documento {docNumber(tx)}
+            </p>
+            <p className="mb-3 text-xs text-body">
+              Se revertira el inventario{tx.document_type === "venta" ? " y el efectivo cobrado en esta caja" : ""}.
+              La accion queda registrada en la auditoria.
+            </p>
+            <div className="flex gap-2">
+              <input
+                value={voidReason}
+                onChange={(e) => setVoidReason(e.target.value)}
+                placeholder="Motivo de la anulacion (opcional)"
+                className="flex-1 rounded-md border-2 border-hairline bg-surface px-3 py-2 text-sm outline-none focus:border-danger"
+              />
+              <button
+                onClick={() => voidMutation.mutate()}
+                disabled={voidMutation.isPending}
+                className="rounded-md bg-danger px-4 py-2 text-xs font-bold text-white hover:bg-danger/90 disabled:opacity-60"
+              >
+                {voidMutation.isPending ? "Anulando..." : "Confirmar anulacion"}
+              </button>
+              <button
+                onClick={() => setShowVoidForm(false)}
+                className="rounded-md border-2 border-hairline px-3 py-2 text-xs font-semibold text-ink hover:bg-hairline"
+              >
+                Cancelar
+              </button>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

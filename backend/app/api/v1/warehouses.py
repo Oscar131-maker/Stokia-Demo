@@ -18,6 +18,8 @@ from app.schemas.inventory import (
     WarehouseUpdate,
 )
 from app.models.inventory import Kardex, MovementType
+from app.models.user import User
+from app.services.audit_service import log_action
 from app.services.exceptions import InsufficientStockError
 from app.services.inventory_service import deduct_stock, increase_stock
 
@@ -37,7 +39,7 @@ async def list_warehouses(db: AsyncSession = Depends(get_db)) -> list[Warehouse]
 async def create_warehouse(
     payload: WarehouseCreate,
     db: AsyncSession = Depends(get_db),
-    _current_user=Depends(require_roles(*_CAN_MANAGE)),
+    _current_user: User = Depends(require_roles(*_CAN_MANAGE)),
 ) -> Warehouse:
     existing = await db.execute(select(Warehouse).where(Warehouse.code == payload.code))
     if existing.scalar_one_or_none() is not None:
@@ -45,6 +47,8 @@ async def create_warehouse(
 
     warehouse = Warehouse(**payload.model_dump())
     db.add(warehouse)
+    await db.flush()
+    await log_action(db, user_id=_current_user.id, action="crear", entity="warehouse", entity_id=warehouse.id, detail=warehouse.name)
     await db.commit()
     await db.refresh(warehouse)
     return warehouse
@@ -67,13 +71,14 @@ async def update_warehouse(
     warehouse_id: uuid.UUID,
     payload: WarehouseUpdate,
     db: AsyncSession = Depends(get_db),
-    _current_user=Depends(require_roles(*_CAN_MANAGE)),
+    _current_user: User = Depends(require_roles(*_CAN_MANAGE)),
 ) -> Warehouse:
     warehouse = await db.get(Warehouse, warehouse_id)
     if warehouse is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Bodega no encontrada")
     for field, value in payload.model_dump(exclude_unset=True).items():
         setattr(warehouse, field, value)
+    await log_action(db, user_id=_current_user.id, action="actualizar", entity="warehouse", entity_id=warehouse.id, detail=warehouse.name)
     await db.commit()
     await db.refresh(warehouse)
     return warehouse
@@ -83,12 +88,13 @@ async def update_warehouse(
 async def delete_warehouse(
     warehouse_id: uuid.UUID,
     db: AsyncSession = Depends(get_db),
-    _current_user=Depends(require_roles(*_CAN_MANAGE)),
+    _current_user: User = Depends(require_roles(*_CAN_MANAGE)),
 ) -> None:
     warehouse = await db.get(Warehouse, warehouse_id)
     if warehouse is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Bodega no encontrada")
     warehouse.active = False
+    await log_action(db, user_id=_current_user.id, action="eliminar", entity="warehouse", entity_id=warehouse.id, detail=warehouse.name)
     await db.commit()
 
 
@@ -134,7 +140,7 @@ async def set_min_stock(
 async def adjust_stock(
     payload: StockAdjustment,
     db: AsyncSession = Depends(get_db),
-    current_user=Depends(require_roles(*_CAN_MANAGE, RoleName.BODEGA)),
+    current_user: User = Depends(require_roles(*_CAN_MANAGE, RoleName.BODEGA)),
 ) -> Kardex:
     """Ajuste manual de inventario (conciliacion de inventario fisico, mermas, etc.),
     siempre queda registrado en el Kardex (requisito 3.1: 'Kardex de movimientos,
@@ -170,6 +176,10 @@ async def adjust_stock(
         await db.rollback()
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
 
+    await log_action(
+        db, user_id=current_user.id, action="crear", entity="stock_adjustment",
+        detail=f"{'+' if payload.positive else '-'}{payload.quantity} producto {payload.product_id} en bodega {payload.warehouse_id}",
+    )
     await db.commit()
 
     result = await db.execute(

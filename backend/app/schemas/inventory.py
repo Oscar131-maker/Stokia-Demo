@@ -78,3 +78,19 @@ class KardexRead(BaseModel):
     reference_id: uuid.UUID | None
     notes: str | None
     created_at: datetime
+
+
+class KardexEntryRead(KardexRead):
+    """Movimiento de kardex enriquecido con producto, bodega y usuario resueltos,
+    para mostrar el libro contable de inventario sin llamadas adicionales."""
+
+    product: "ProductRead | None" = None
+    warehouse: "WarehouseRead | None" = None
+    user: "UserRead | None" = None
+
+
+# Resolucion de forward refs (imports al final para evitar ciclos: product -> ... -> inventory)
+from app.schemas.product import ProductRead  # noqa: E402
+from app.schemas.user import UserRead  # noqa: E402
+
+KardexEntryRead.model_rebuild()

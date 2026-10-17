@@ -12,7 +12,7 @@ from app.models.transaction import (
 )
 from app.schemas.product import ProductRead
 from app.schemas.inventory import WarehouseRead
-from app.schemas.actors import CustomerRead
+from app.schemas.actors import CustomerRead, SupplierRead
 from app.schemas.user import UserRead
 
 
@@ -167,6 +167,7 @@ class SaleHistoryRead(BaseModel):
     status: TransactionStatus
     document_number: str | None
     customer_id: uuid.UUID | None
+    supplier_id: uuid.UUID | None
     warehouse_id: uuid.UUID
     cash_register_id: uuid.UUID | None
     user_id: uuid.UUID
@@ -177,6 +178,7 @@ class SaleHistoryRead(BaseModel):
     notes: str | None
     created_at: datetime
     customer: CustomerRead | None = None
+    supplier: SupplierRead | None = None
     warehouse: WarehouseRead | None = None
     user: UserRead | None = None
     items: list[SaleHistoryItemRead]

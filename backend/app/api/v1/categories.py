@@ -6,8 +6,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import get_db, require_roles
 from app.models.category import Category
-from app.models.user import RoleName
+from app.models.user import RoleName, User
 from app.schemas.category import CategoryCreate, CategoryRead, CategoryUpdate
+from app.services.audit_service import log_action
 
 router = APIRouter(prefix="/categories", tags=["categories"])
 
@@ -38,7 +39,7 @@ async def list_categories(
 async def create_category(
     payload: CategoryCreate,
     db: AsyncSession = Depends(get_db),
-    _current_user=Depends(require_roles(*_CAN_MANAGE)),
+    _current_user: User = Depends(require_roles(*_CAN_MANAGE)),
 ) -> Category:
     existing = await db.execute(select(Category).where(Category.name == payload.name))
     if existing.scalar_one_or_none() is not None:
@@ -46,6 +47,8 @@ async def create_category(
 
     category = Category(**payload.model_dump())
     db.add(category)
+    await db.flush()
+    await log_action(db, user_id=_current_user.id, action="crear", entity="category", entity_id=category.id, detail=category.name)
     await db.commit()
     await db.refresh(category)
     return category
@@ -56,11 +59,12 @@ async def update_category(
     category_id: uuid.UUID,
     payload: CategoryUpdate,
     db: AsyncSession = Depends(get_db),
-    _current_user=Depends(require_roles(*_CAN_MANAGE)),
+    _current_user: User = Depends(require_roles(*_CAN_MANAGE)),
 ) -> Category:
     category = await _get_category_or_404(db, category_id)
     for field, value in payload.model_dump(exclude_unset=True).items():
         setattr(category, field, value)
+    await log_action(db, user_id=_current_user.id, action="actualizar", entity="category", entity_id=category.id, detail=category.name)
     await db.commit()
     await db.refresh(category)
     return category
@@ -70,8 +74,9 @@ async def update_category(
 async def delete_category(
     category_id: uuid.UUID,
     db: AsyncSession = Depends(get_db),
-    _current_user=Depends(require_roles(*_CAN_MANAGE)),
+    _current_user: User = Depends(require_roles(*_CAN_MANAGE)),
 ) -> None:
     category = await _get_category_or_404(db, category_id)
     category.active = False
+    await log_action(db, user_id=_current_user.id, action="eliminar", entity="category", entity_id=category.id, detail=category.name)
     await db.commit()

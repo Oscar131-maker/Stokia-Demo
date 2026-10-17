@@ -1,7 +1,11 @@
 import uuid
+from datetime import datetime
 from decimal import Decimal
 
 from pydantic import BaseModel, ConfigDict, Field
+
+from app.schemas.actors import CustomerRead
+from app.schemas.user import UserRead
 
 
 class ProductCreate(BaseModel):
@@ -70,3 +74,38 @@ class ProductPriceRead(BaseModel):
     profit_margin_percent: Decimal
     fixed_price: Decimal | None
     final_price: Decimal
+    price_list: PriceListRead | None = None
+
+
+class CustomerSpecialPriceCreate(BaseModel):
+    product_id: uuid.UUID
+    customer_id: uuid.UUID
+    fixed_price: Decimal = Field(gt=0)
+    valid_until: datetime | None = None
+
+
+class CustomerSpecialPriceRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    product_id: uuid.UUID
+    customer_id: uuid.UUID
+    fixed_price: Decimal
+    valid_until: datetime | None
+    product: ProductRead | None = None
+    customer: CustomerRead | None = None
+
+
+class PriceHistoryRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    product_id: uuid.UUID
+    price_list_id: uuid.UUID | None
+    changed_by_id: uuid.UUID
+    field_changed: str
+    previous_value: Decimal | None
+    new_value: Decimal | None
+    reason: str | None
+    created_at: datetime
+    changed_by: UserRead | None = None

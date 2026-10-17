@@ -8,9 +8,10 @@ from sqlalchemy.orm import selectinload
 from app.api.deps import get_db, require_roles
 from app.models.actors import Customer
 from app.models.transaction import Transaction, TransactionItem, TransactionType
-from app.models.user import RoleName
+from app.models.user import RoleName, User
 from app.schemas.actors import CustomerCreate, CustomerRead, CustomerUpdate
 from app.schemas.transaction import CustomerSaleRead
+from app.services.audit_service import log_action
 
 router = APIRouter(prefix="/customers", tags=["customers"])
 
@@ -35,7 +36,7 @@ async def list_customers(
 async def create_customer(
     payload: CustomerCreate,
     db: AsyncSession = Depends(get_db),
-    _current_user=Depends(require_roles(*_CAN_MANAGE)),
+    _current_user: User = Depends(require_roles(*_CAN_MANAGE)),
 ) -> Customer:
     existing = await db.execute(select(Customer).where(Customer.tax_id == payload.tax_id))
     if existing.scalar_one_or_none() is not None:
@@ -43,6 +44,8 @@ async def create_customer(
 
     customer = Customer(**payload.model_dump())
     db.add(customer)
+    await db.flush()
+    await log_action(db, user_id=_current_user.id, action="crear", entity="customer", entity_id=customer.id, detail=customer.business_name)
     await db.commit()
     await db.refresh(customer)
     return customer
@@ -65,13 +68,14 @@ async def update_customer(
     customer_id: uuid.UUID,
     payload: CustomerUpdate,
     db: AsyncSession = Depends(get_db),
-    _current_user=Depends(require_roles(*_CAN_MANAGE)),
+    _current_user: User = Depends(require_roles(*_CAN_MANAGE)),
 ) -> Customer:
     customer = await db.get(Customer, customer_id)
     if customer is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Cliente no encontrado")
     for field, value in payload.model_dump(exclude_unset=True).items():
         setattr(customer, field, value)
+    await log_action(db, user_id=_current_user.id, action="actualizar", entity="customer", entity_id=customer.id, detail=customer.business_name)
     await db.commit()
     await db.refresh(customer)
     return customer
@@ -81,12 +85,13 @@ async def update_customer(
 async def delete_customer(
     customer_id: uuid.UUID,
     db: AsyncSession = Depends(get_db),
-    _current_user=Depends(require_roles(*_CAN_MANAGE)),
+    _current_user: User = Depends(require_roles(*_CAN_MANAGE)),
 ) -> None:
     customer = await db.get(Customer, customer_id)
     if customer is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Cliente no encontrado")
     customer.active = False
+    await log_action(db, user_id=_current_user.id, action="eliminar", entity="customer", entity_id=customer.id, detail=customer.business_name)
     await db.commit()
 
 

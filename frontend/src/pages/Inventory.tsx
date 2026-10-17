@@ -3,11 +3,22 @@ import toast from "react-hot-toast";
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import { listWarehouses, searchProducts, createProduct, updateProduct, listCategories, deactivateProduct } from "../api/catalog";
 import { getErrorMessage } from "../api/client";
-import { getWarehouseInventory, adjustStock, setMinStock } from "../api/inventory";
+import { getWarehouseInventory, adjustStock, setMinStock, getProductKardex } from "../api/inventory";
 import { SkuTag } from "../components/SkuTag";
-import { formatQuantity } from "../lib/format";
-import { IconBox } from "../components/icons";
-import type { Inventory as InventoryType, Product } from "../types";
+import { formatQuantity, formatMoney } from "../lib/format";
+import { IconBox, IconClipboard, IconClose } from "../components/icons";
+import type { Inventory as InventoryType, KardexEntry, MovementType, Product } from "../types";
+
+const MOVEMENT_LABELS: Record<MovementType, string> = {
+  entrada_compra: "Entrada compra",
+  salida_venta: "Salida venta",
+  ajuste_positivo: "Ajuste +",
+  ajuste_negativo: "Ajuste -",
+  devolucion_cliente: "Devolucion cliente",
+  devolucion_proveedor: "Devolucion proveedor",
+  transferencia_entrada: "Transf. entrada",
+  transferencia_salida: "Transf. salida",
+};
 
 interface FormState {
   code: string;
@@ -55,6 +66,7 @@ export function InventoryPage() {
   const [isOpen, setIsOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [editingItem, setEditingItem] = useState<InventoryType | null>(null);
+  const [kardexProduct, setKardexProduct] = useState<Product | null>(null);
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
 
@@ -279,12 +291,21 @@ export function InventoryPage() {
                     </td>
                     <td className="py-2.5 text-right">
                       {product && (
-                        <button
-                          onClick={() => openEdit(product, item)}
-                          className="text-xs font-semibold text-accent hover:underline"
-                        >
-                          Editar
-                        </button>
+                        <div className="flex items-center justify-end gap-3">
+                          <button
+                            onClick={() => setKardexProduct(product)}
+                            className="inline-flex items-center gap-1 text-xs font-semibold text-steel hover:text-accent hover:underline"
+                            title="Ver kardex de movimientos"
+                          >
+                            <IconClipboard className="h-3.5 w-3.5" /> Kardex
+                          </button>
+                          <button
+                            onClick={() => openEdit(product, item)}
+                            className="text-xs font-semibold text-accent hover:underline"
+                          >
+                            Editar
+                          </button>
+                        </div>
                       )}
                     </td>
                   </tr>
@@ -442,6 +463,149 @@ export function InventoryPage() {
           </div>
         </div>
       )}
+      {kardexProduct && (
+        <KardexModal
+          product={kardexProduct}
+          warehouseId={warehouseId}
+          warehouses={warehouses ?? []}
+          onClose={() => setKardexProduct(null)}
+        />
+      )}
+    </div>
+  );
+}
+
+// Modal del Kardex (requisito 3.1: consulta del libro contable de inventario).
+// Filtrable por bodega, tipo de movimiento y rango de fechas.
+function KardexModal({
+  product,
+  warehouseId,
+  warehouses,
+  onClose,
+}: {
+  product: Product;
+  warehouseId: string;
+  warehouses: { id: string; name: string }[];
+  onClose: () => void;
+}) {
+  const [filterWarehouse, setFilterWarehouse] = useState(warehouseId);
+  const [filterType, setFilterType] = useState<MovementType | "">("");
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
+
+  const { data: entries, isLoading } = useQuery({
+    queryKey: ["kardex", product.id, filterWarehouse, filterType, from, to],
+    queryFn: () =>
+      getProductKardex(product.id, {
+        warehouse_id: filterWarehouse || undefined,
+        movement_type: (filterType || undefined) as MovementType | undefined,
+        date_from: from || undefined,
+        date_to: to || undefined,
+      }),
+  });
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4" onClick={onClose}>
+      <div
+        className="flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-lg border-2 border-hairline bg-surface shadow-xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-start justify-between border-b border-hairline bg-canvas/50 p-5">
+          <div>
+            <h2 className="font-display text-xl font-bold text-ink">Kardex de movimientos</h2>
+            <p className="mt-0.5 flex items-center gap-2 text-sm text-muted">
+              <SkuTag>{product.code}</SkuTag> {product.name}
+            </p>
+          </div>
+          <button onClick={onClose} className="rounded-md p-2 text-muted hover:bg-hairline hover:text-ink">
+            <IconClose className="h-5 w-5" />
+          </button>
+        </div>
+
+        <div className="flex flex-wrap items-end gap-3 border-b border-hairline bg-canvas/30 px-5 py-3">
+          <select
+            value={filterWarehouse}
+            onChange={(e) => setFilterWarehouse(e.target.value)}
+            className="rounded-md border-2 border-hairline bg-surface px-3 py-1.5 text-xs font-medium outline-none focus:border-accent"
+          >
+            <option value="">Todas las bodegas</option>
+            {warehouses.map((w) => (
+              <option key={w.id} value={w.id}>{w.name}</option>
+            ))}
+          </select>
+          <select
+            value={filterType}
+            onChange={(e) => setFilterType(e.target.value as MovementType | "")}
+            className="rounded-md border-2 border-hairline bg-surface px-3 py-1.5 text-xs font-medium outline-none focus:border-accent"
+          >
+            <option value="">Todos los movimientos</option>
+            {Object.entries(MOVEMENT_LABELS).map(([value, label]) => (
+              <option key={value} value={value}>{label}</option>
+            ))}
+          </select>
+          <input
+            type="date"
+            value={from}
+            onChange={(e) => setFrom(e.target.value)}
+            className="rounded-md border-2 border-hairline bg-surface px-2 py-1.5 text-xs outline-none focus:border-accent"
+          />
+          <span className="text-xs text-muted">a</span>
+          <input
+            type="date"
+            value={to}
+            onChange={(e) => setTo(e.target.value)}
+            className="rounded-md border-2 border-hairline bg-surface px-2 py-1.5 text-xs outline-none focus:border-accent"
+          />
+        </div>
+
+        <div className="overflow-y-auto p-5">
+          {isLoading ? (
+            <p className="text-sm text-muted">Cargando movimientos...</p>
+          ) : !entries || entries.length === 0 ? (
+            <p className="py-8 text-center text-sm text-muted">Sin movimientos registrados con estos filtros</p>
+          ) : (
+            <table className="w-full text-left text-sm">
+              <thead>
+                <tr className="border-b-2 border-hairline text-xs uppercase tracking-wide text-muted">
+                  <th className="pb-2">Fecha</th>
+                  <th className="pb-2">Movimiento</th>
+                  <th className="pb-2">Bodega</th>
+                  <th className="pb-2 text-right">Cant.</th>
+                  <th className="pb-2 text-right">Costo unit.</th>
+                  <th className="pb-2 text-right">Saldo</th>
+                  <th className="pb-2">Usuario</th>
+                  <th className="pb-2">Notas</th>
+                </tr>
+              </thead>
+              <tbody>
+                {entries.map((e: KardexEntry) => {
+                  const isIn = ["entrada_compra", "ajuste_positivo", "devolucion_cliente", "transferencia_entrada"].includes(e.movement_type);
+                  return (
+                    <tr key={e.id} className="border-b border-hairline/50 last:border-0">
+                      <td className="py-2 pr-2 text-xs text-muted">
+                        {new Date(e.created_at).toLocaleString("es-EC", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })}
+                      </td>
+                      <td className="py-2 pr-2">
+                        <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${isIn ? "bg-success-soft text-success" : "bg-danger-soft text-danger"}`}>
+                          {MOVEMENT_LABELS[e.movement_type] ?? e.movement_type}
+                        </span>
+                      </td>
+                      <td className="py-2 pr-2 text-xs text-body">{e.warehouse?.name ?? "-"}</td>
+                      <td className={`py-2 text-right font-mono font-semibold ${isIn ? "text-success" : "text-danger"}`}>
+                        {isIn ? "+" : "-"}{formatQuantity(e.quantity)}
+                      </td>
+                      <td className="py-2 text-right font-mono text-xs text-body">{formatMoney(e.unit_cost)}</td>
+                      <td className="py-2 text-right font-mono font-semibold text-ink">{formatQuantity(e.balance_after)}</td>
+                      <td className="py-2 pl-2 text-xs text-muted">{e.user?.full_name ?? "-"}</td>
+                      <td className="py-2 pl-2 text-xs text-muted">{e.notes ?? ""}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          )}
+        </div>
+      </div>
     </div>
   );
 }

@@ -28,3 +28,15 @@ class DashboardSummary(BaseModel):
     top_productos: list[TopProductItem]
     inventario_valorizado: Decimal
     productos_bajo_stock: list[LowStockItem]
+
+
+class SalesReportRow(BaseModel):
+    """Fila del reporte de ventas agrupado (requisito 3.8: ventas por periodo,
+    usuario, producto y categoria). `total` suma los subtotales de linea
+    (cantidad * precio - descuento de linea)."""
+
+    key: str
+    label: str
+    transactions_count: int
+    quantity: Decimal
+    total: Decimal

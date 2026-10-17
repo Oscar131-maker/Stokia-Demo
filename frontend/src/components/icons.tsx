@@ -158,3 +158,79 @@ export function IconAlert(props: SVGProps<SVGSVGElement>) {
     </svg>
   );
 }
+
+export function IconPrinter(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M7 8V4h10v4" />
+      <rect x="4" y="8" width="16" height="8" rx="1.5" />
+      <path d="M7 13.5h10V20H7z" />
+    </svg>
+  );
+}
+
+export function IconBan(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...base} {...props}>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M6.5 6.5l11 11" />
+    </svg>
+  );
+}
+
+export function IconTag(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M12.6 3.5H20v7.4l-8.6 8.6a1.6 1.6 0 0 1-2.3 0l-5.1-5.1a1.6 1.6 0 0 1 0-2.3Z" />
+      <circle cx="16" cy="7.5" r="1.3" />
+    </svg>
+  );
+}
+
+export function IconChart(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M3.5 20.5h17" />
+      <rect x="5" y="11" width="3.6" height="9.5" rx="0.8" />
+      <rect x="10.2" y="6.5" width="3.6" height="14" rx="0.8" />
+      <rect x="15.4" y="9" width="3.6" height="11.5" rx="0.8" />
+    </svg>
+  );
+}
+
+export function IconShield(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M12 3 5 5.8v5.7c0 4.2 2.8 7.1 7 9 4.2-1.9 7-4.8 7-9V5.8Z" />
+      <path d="m9 11.8 2.2 2.2 4-4.5" />
+    </svg>
+  );
+}
+
+export function IconClipboard(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...base} {...props}>
+      <rect x="5" y="4.5" width="14" height="16.5" rx="1.5" />
+      <path d="M9 4.5V3h6v1.5" />
+      <path d="M8.5 9.5h7M8.5 13h7M8.5 16.5h4.5" />
+    </svg>
+  );
+}
+
+export function IconPlus(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M12 5v14M5 12h14" />
+    </svg>
+  );
+}
+
+export function IconTrash(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M4 6.5h16M9.5 6.5V4.8A1 1 0 0 1 10.5 4h3a1 1 0 0 1 1 1v1.5" />
+      <path d="M6 6.5 7 20a1 1 0 0 0 1 .9h8a1 1 0 0 0 1-.9l1-13.5" />
+      <path d="M10 10.5v6M14 10.5v6" />
+    </svg>
+  );
+}

@@ -58,3 +58,10 @@ export async function registerSale(params: {
   });
   return data as Transaction;
 }
+
+export async function voidSale(transactionId: string, reason?: string): Promise<Transaction> {
+  const { data } = await apiClient.post(`/sales/${transactionId}/void`, null, {
+    params: reason ? { reason } : {},
+  });
+  return data as Transaction;
+}

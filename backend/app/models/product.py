@@ -101,6 +101,7 @@ class PriceHistory(Base, TimestampMixin):
     reason: Mapped[str | None] = mapped_column(String(255), nullable=True)
 
     product: Mapped["Product"] = relationship(back_populates="price_history")
+    changed_by: Mapped["User"] = relationship()
 
     def __repr__(self) -> str:
         return f"<PriceHistory product={self.product_id} {self.field_changed}: {self.previous_value} -> {self.new_value}>"

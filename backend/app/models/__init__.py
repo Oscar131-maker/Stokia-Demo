@@ -6,6 +6,7 @@ migraciones correctamente (autogenerate compara Base.metadata contra la DB real)
 """
 
 from app.models.actors import Customer, CustomerType, Supplier
+from app.models.audit import AuditLog
 from app.models.category import Category
 from app.models.inventory import Inventory, Kardex, MovementType, Warehouse
 from app.models.product import (
@@ -57,5 +58,6 @@ __all__ = [
     "TransactionType",
     "Role",
     "RoleName",
+    "AuditLog",
     "User",
 ]

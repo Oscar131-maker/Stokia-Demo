@@ -1,9 +1,18 @@
 import { useState, type FormEvent } from "react";
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import toast from "react-hot-toast";
-import { createSupplier, listSuppliers, updateSupplier, deactivateSupplier } from "../api/catalog";
+import {
+  createSupplier,
+  getSupplierCosts,
+  getSupplierPurchases,
+  listSuppliers,
+  updateSupplier,
+  deactivateSupplier,
+} from "../api/catalog";
 import { getErrorMessage } from "../api/client";
-import { IconTruck } from "../components/icons";
+import { formatMoney, formatQuantity } from "../lib/format";
+import { SkuTag } from "../components/SkuTag";
+import { IconClose, IconHistory, IconTruck } from "../components/icons";
 import type { Supplier } from "../types";
 
 export function Suppliers() {
@@ -12,6 +21,7 @@ export function Suppliers() {
   const [form, setForm] = useState({ business_name: "", tax_id: "", phone: "", email: "" });
   const [busy, setBusy] = useState(false);
   const [editing, setEditing] = useState<Supplier | null>(null);
+  const [detailSupplier, setDetailSupplier] = useState<Supplier | null>(null);
   const [selected, setSelected] = useState<Set<string>>(new Set());
 
   const { data: suppliers, isLoading } = useQuery({
@@ -160,12 +170,20 @@ export function Suppliers() {
                     <td className="py-2.5 font-mono text-xs text-muted">{s.tax_id}</td>
                     <td className="py-2.5 text-muted">{s.phone ?? "-"}</td>
                     <td className="py-2.5 text-right">
-                      <button
-                        onClick={() => openEdit(s)}
-                        className="text-xs font-semibold text-accent hover:underline"
-                      >
-                        Editar
-                      </button>
+                      <div className="flex items-center justify-end gap-3">
+                        <button
+                          onClick={() => setDetailSupplier(s)}
+                          className="inline-flex items-center gap-1 text-xs font-semibold text-steel hover:text-accent hover:underline"
+                        >
+                          <IconHistory className="h-3.5 w-3.5" /> Historial
+                        </button>
+                        <button
+                          onClick={() => openEdit(s)}
+                          className="text-xs font-semibold text-accent hover:underline"
+                        >
+                          Editar
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -220,6 +238,152 @@ export function Suppliers() {
             )}
           </div>
         </form>
+      </div>
+
+      {detailSupplier && (
+        <SupplierDetailModal supplier={detailSupplier} onClose={() => setDetailSupplier(null)} />
+      )}
+    </div>
+  );
+}
+
+// Modal de historial del proveedor (requisito 3.4): compras registradas y
+// costos negociados por producto, para comparar precios entre proveedores.
+function SupplierDetailModal({ supplier, onClose }: { supplier: Supplier; onClose: () => void }) {
+  const [tab, setTab] = useState<"compras" | "costos">("compras");
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
+
+  const { data: purchases, isLoading: loadingPurchases } = useQuery({
+    queryKey: ["supplier-purchases", supplier.id, from, to],
+    queryFn: () => getSupplierPurchases(supplier.id, { date_from: from || undefined, date_to: to || undefined }),
+    enabled: tab === "compras",
+  });
+  const { data: costs, isLoading: loadingCosts } = useQuery({
+    queryKey: ["supplier-costs", supplier.id],
+    queryFn: () => getSupplierCosts(supplier.id),
+    enabled: tab === "costos",
+  });
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4" onClick={onClose}>
+      <div
+        className="flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-lg border-2 border-hairline bg-surface shadow-xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-start justify-between border-b border-hairline bg-canvas/50 p-5">
+          <div>
+            <h2 className="font-display text-xl font-bold text-ink">{supplier.business_name}</h2>
+            <p className="mt-0.5 font-mono text-xs text-muted">{supplier.tax_id}</p>
+          </div>
+          <button onClick={onClose} className="rounded-md p-2 text-muted hover:bg-hairline hover:text-ink">
+            <IconClose className="h-5 w-5" />
+          </button>
+        </div>
+
+        <div className="flex items-center gap-4 border-b border-hairline bg-canvas/30 px-5">
+          {(["compras", "costos"] as const).map((t) => (
+            <button
+              key={t}
+              onClick={() => setTab(t)}
+              className={`border-b-2 px-2 py-3 text-xs font-semibold uppercase tracking-wide transition-colors ${
+                tab === t ? "border-accent text-accent" : "border-transparent text-muted hover:text-ink"
+              }`}
+            >
+              {t === "compras" ? "Historial de compras" : "Costos por producto"}
+            </button>
+          ))}
+        </div>
+
+        {tab === "compras" ? (
+          <>
+            <div className="flex items-center gap-2 border-b border-hairline/60 px-5 py-3">
+              <input type="date" value={from} onChange={(e) => setFrom(e.target.value)}
+                className="rounded-md border-2 border-hairline bg-surface px-2 py-1.5 text-xs outline-none focus:border-accent" />
+              <span className="text-xs text-muted">a</span>
+              <input type="date" value={to} onChange={(e) => setTo(e.target.value)}
+                className="rounded-md border-2 border-hairline bg-surface px-2 py-1.5 text-xs outline-none focus:border-accent" />
+            </div>
+            <div className="overflow-y-auto p-5">
+              {loadingPurchases ? (
+                <p className="text-sm text-muted">Cargando compras...</p>
+              ) : !purchases || purchases.length === 0 ? (
+                <p className="py-8 text-center text-sm text-muted">Sin compras registradas de este proveedor.</p>
+              ) : (
+                <div className="flex flex-col gap-3">
+                  {purchases.map((tx) => (
+                    <div key={tx.id} className="rounded-md border-2 border-hairline/70 p-3">
+                      <div className="mb-2 flex items-center justify-between">
+                        <span className="text-xs font-semibold text-ink">
+                          {new Date(tx.created_at).toLocaleString("es-EC", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })}
+                          {" · "}{tx.warehouse?.name ?? ""} · {tx.user?.full_name ?? ""}
+                        </span>
+                        <span className="font-mono text-sm font-bold text-ink">{formatMoney(tx.total)}</span>
+                      </div>
+                      <ul className="flex flex-col gap-1 text-xs text-muted">
+                        {tx.items.map((item) => (
+                          <li key={item.id} className="flex items-center justify-between">
+                            <span className="flex items-center gap-1.5">
+                              {item.product?.code && <SkuTag>{item.product.code}</SkuTag>}
+                              {item.product?.name ?? item.product_id}
+                            </span>
+                            <span className="font-mono">
+                              {formatQuantity(item.quantity)} x {formatMoney(item.unit_cost)}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </>
+        ) : (
+          <div className="overflow-y-auto p-5">
+            {loadingCosts ? (
+              <p className="text-sm text-muted">Cargando costos...</p>
+            ) : !costs || costs.length === 0 ? (
+              <p className="py-8 text-center text-sm text-muted">Sin historial de costos con este proveedor.</p>
+            ) : (
+              <table className="w-full text-left text-sm">
+                <thead>
+                  <tr className="border-b-2 border-hairline text-xs uppercase tracking-wide text-muted">
+                    <th className="pb-2">Producto</th>
+                    <th className="pb-2 text-right">Ultimo costo</th>
+                    <th className="pb-2 text-right">Costo promedio</th>
+                    <th className="pb-2 text-right">Cant. total</th>
+                    <th className="pb-2 text-right">Ultima compra</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {costs.map((c) => (
+                    <tr key={c.product_id} className="border-b border-hairline/50 last:border-0">
+                      <td className="py-2.5 pr-2">
+                        <div className="flex items-center gap-1.5">
+                          <SkuTag>{c.product_code}</SkuTag>
+                          <span className="text-ink">{c.product_name}</span>
+                        </div>
+                      </td>
+                      <td className="py-2.5 text-right font-mono font-semibold text-ink">
+                        {c.last_cost != null ? formatMoney(c.last_cost) : "-"}
+                      </td>
+                      <td className="py-2.5 text-right font-mono text-xs text-body">
+                        {c.avg_cost != null ? formatMoney(c.avg_cost) : "-"}
+                      </td>
+                      <td className="py-2.5 text-right font-mono text-xs text-body">{formatQuantity(c.total_quantity)}</td>
+                      <td className="py-2.5 text-right text-xs text-muted">
+                        {c.last_purchase_at
+                          ? new Date(c.last_purchase_at).toLocaleDateString("es-EC", { day: "2-digit", month: "short", year: "numeric" })
+                          : "-"}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );

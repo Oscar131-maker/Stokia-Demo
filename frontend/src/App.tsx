@@ -13,6 +13,10 @@ import { CategoriesPage } from "./pages/Categories";
 import { WarehousesPage } from "./pages/Warehouses";
 import { Customers } from "./pages/Customers";
 import { Suppliers } from "./pages/Suppliers";
+import { ProductsPage } from "./pages/Products";
+import { PurchasesPage } from "./pages/Purchases";
+import { ReportsPage } from "./pages/Reports";
+import { AuditPage } from "./pages/Audit";
 import { useAuthStore } from "./store/auth";
 
 const queryClient = new QueryClient();
@@ -46,6 +50,10 @@ export default function App() {
             <Route path="/bodegas" element={<WarehousesPage />} />
             <Route path="/clientes" element={<Customers />} />
             <Route path="/proveedores" element={<Suppliers />} />
+            <Route path="/productos" element={<ProductsPage />} />
+            <Route path="/compras" element={<PurchasesPage />} />
+            <Route path="/reportes" element={<ReportsPage />} />
+            <Route path="/auditoria" element={<AuditPage />} />
             <Route path="/" element={<Navigate to="/dashboard" replace />} />
           </Route>
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
