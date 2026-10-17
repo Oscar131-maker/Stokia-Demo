@@ -1,7 +1,13 @@
-import { useEffect, useMemo, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
-import { searchProducts, listWarehouses, listCustomers } from "../api/catalog";
+import {
+  getProductPrices,
+  getSpecialPrices,
+  searchProducts,
+  listWarehouses,
+  listCustomers,
+} from "../api/catalog";
 import { registerSale, type PaymentInput } from "../api/sales";
 import { getErrorMessage } from "../api/client";
 import { useCartStore } from "../store/cart";
@@ -29,7 +35,8 @@ export function Pos() {
   const [payments, setPayments] = useState<PaymentInput[]>([{ method: "efectivo", amount: 0 }]);
   const [submitting, setSubmitting] = useState(false);
 
-  const { lines, warehouseId, customerId, setWarehouse, setCustomer, addProduct, updateLine, removeLine, clear } =
+  const queryClient = useQueryClient();
+  const { lines, warehouseId, customerId, setWarehouse, setCustomer, addProduct, updateLine, applyAutoPrice, removeLine, clear } =
     useCartStore();
 
   useEffect(() => {
@@ -59,9 +66,64 @@ export function Pos() {
   const remaining = total - paidTotal;
   const change = remaining < 0 ? -remaining : 0;
 
-  function handleAddProduct(product: Product) {
-    addProduct(product, Number(product.base_cost));
+  // Jerarquia de precio (requisito 3.3): precio especial vigente del cliente
+  // > primer precio de lista asignado > costo base como ultimo recurso.
+  async function resolvePrice(product: Product): Promise<{ price: number; special: boolean }> {
+    if (customerId) {
+      try {
+        const specials = await queryClient.fetchQuery({
+          queryKey: ["special-prices", product.id],
+          queryFn: () => getSpecialPrices(product.id),
+          staleTime: 60_000,
+        });
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const special = specials.find(
+          (sp) =>
+            sp.customer_id === customerId &&
+            (!sp.valid_until || new Date(sp.valid_until) >= today),
+        );
+        if (special) return { price: Number(special.fixed_price), special: true };
+      } catch {
+        // Si falla la consulta, se continua con el precio de lista.
+      }
+    }
+    try {
+      const prices = await queryClient.fetchQuery({
+        queryKey: ["product-prices", product.id],
+        queryFn: () => getProductPrices(product.id),
+        staleTime: 60_000,
+      });
+      const active = prices.find((p) => p.price_list?.active !== false) ?? prices[0];
+      if (active && active.final_price != null) {
+        return { price: Number(active.final_price), special: false };
+      }
+    } catch {
+      // Sin precio de lista: se usa el costo base como fallback.
+    }
+    return { price: Number(product.base_cost), special: false };
   }
+
+  async function handleAddProduct(product: Product) {
+    const { price, special } = await resolvePrice(product);
+    addProduct(product, price, special ? "special" : "auto");
+    if (special) toast.success(`Precio especial aplicado: ${formatMoney(price)}`);
+  }
+
+  // Re-tasa las lineas sin edicion manual cuando cambia el cliente (los
+  // precios especiales solo aplican con cliente seleccionado).
+  const prevCustomerRef = useRef(customerId);
+  useEffect(() => {
+    if (prevCustomerRef.current === customerId) return;
+    prevCustomerRef.current = customerId;
+    const autoLines = useCartStore.getState().lines.filter((l) => l.priceSource !== "manual");
+    for (const line of autoLines) {
+      void resolvePrice(line.product).then(({ price, special }) => {
+        applyAutoPrice(line.product.id, price, special ? "special" : "auto");
+      });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [customerId]);
 
   function updatePayment(idx: number, patch: Partial<PaymentInput>) {
     setPayments((prev) => prev.map((p, i) => (i === idx ? { ...p, ...patch } : p)));
@@ -218,6 +280,11 @@ export function Pos() {
                       Quitar
                     </button>
                   </div>
+                  {line.priceSource === "special" && (
+                    <span className="mt-1 inline-block rounded-full bg-accent-soft px-2 py-0.5 text-[10px] font-bold uppercase text-accent">
+                      Precio especial
+                    </span>
+                  )}
                   <div className="mt-2 flex items-center gap-2">
                     <input
                       type="number"
