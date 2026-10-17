@@ -12,6 +12,8 @@ from app.models.transaction import (
 )
 from app.schemas.product import ProductRead
 from app.schemas.inventory import WarehouseRead
+from app.schemas.actors import CustomerRead
+from app.schemas.user import UserRead
 
 
 class SaleItemCreate(BaseModel):
@@ -143,4 +145,39 @@ class CustomerSaleRead(BaseModel):
     created_at: datetime
     warehouse: WarehouseRead | None = None
     items: list[CustomerSaleItemRead]
+    payments: list[PaymentRead]
+
+
+class SaleHistoryItemRead(TransactionItemRead):
+    """Linea de detalle con el producto resuelto (para el historial del POS)."""
+
+    product: ProductRead | None = None
+
+
+class SaleHistoryRead(BaseModel):
+    """Documento de venta enriquecido para el listado del historial: incluye
+    cliente, bodega, cajero (user), items con producto y pagos, para renderizar
+    la factura/ficha completa sin llamadas adicionales."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    transaction_type: TransactionType
+    document_type: SalesDocumentType | None
+    status: TransactionStatus
+    document_number: str | None
+    customer_id: uuid.UUID | None
+    warehouse_id: uuid.UUID
+    cash_register_id: uuid.UUID | None
+    user_id: uuid.UUID
+    subtotal: Decimal
+    discount: Decimal
+    tax: Decimal
+    total: Decimal
+    notes: str | None
+    created_at: datetime
+    customer: CustomerRead | None = None
+    warehouse: WarehouseRead | None = None
+    user: UserRead | None = None
+    items: list[SaleHistoryItemRead]
     payments: list[PaymentRead]

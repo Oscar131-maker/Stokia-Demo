@@ -2,6 +2,31 @@ import { apiClient } from "./client";
 import type { CartLine } from "../store/cart";
 import type { SalesDocumentType, Transaction } from "../types";
 
+export interface SalesHistoryFilters {
+  customerId?: string;
+  documentType?: SalesDocumentType;
+  status?: "completada" | "anulada";
+  dateFrom?: string; // YYYY-MM-DD
+  dateTo?: string; // YYYY-MM-DD (inclusive)
+  q?: string;
+  limit?: number;
+  offset?: number;
+}
+
+export async function listSales(filters: SalesHistoryFilters = {}): Promise<Transaction[]> {
+  const params: Record<string, string | number> = {};
+  if (filters.customerId) params.customer_id = filters.customerId;
+  if (filters.documentType) params.document_type = filters.documentType;
+  if (filters.status) params.status = filters.status;
+  if (filters.dateFrom) params.date_from = filters.dateFrom;
+  if (filters.dateTo) params.date_to = filters.dateTo;
+  if (filters.q) params.q = filters.q;
+  if (filters.limit) params.limit = filters.limit;
+  if (filters.offset) params.offset = filters.offset;
+  const { data } = await apiClient.get("/sales", { params });
+  return data as Transaction[];
+}
+
 export interface PaymentInput {
   method: "efectivo" | "transferencia" | "tarjeta";
   amount: number;

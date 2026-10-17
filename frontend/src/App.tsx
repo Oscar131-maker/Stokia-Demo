@@ -6,6 +6,7 @@ import { Layout } from "./components/Layout";
 import { Login } from "./pages/Login";
 import { Dashboard } from "./pages/Dashboard";
 import { Pos } from "./pages/Pos";
+import { SalesHistory } from "./pages/SalesHistory";
 import { Cash } from "./pages/Cash";
 import { InventoryPage } from "./pages/Inventory";
 import { CategoriesPage } from "./pages/Categories";
@@ -38,6 +39,7 @@ export default function App() {
           >
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/pos" element={<Pos />} />
+            <Route path="/pos/historial" element={<SalesHistory />} />
             <Route path="/caja" element={<Cash />} />
             <Route path="/inventario" element={<InventoryPage />} />
             <Route path="/categorias" element={<CategoriesPage />} />

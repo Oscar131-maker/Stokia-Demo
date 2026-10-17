@@ -1,14 +1,21 @@
 import uuid
+from datetime import date, datetime, time, timedelta
 
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from app.api.deps import get_db, require_roles
-from app.models.transaction import Transaction
+from app.models.transaction import (
+    SalesDocumentType,
+    Transaction,
+    TransactionItem,
+    TransactionStatus,
+    TransactionType,
+)
 from app.models.user import RoleName, User
-from app.schemas.transaction import SaleCreate, TransactionRead
+from app.schemas.transaction import SaleCreate, SaleHistoryRead, TransactionRead
 from app.services.exceptions import BusinessRuleError
 from app.services.sales_service import create_sale
 
@@ -42,6 +49,53 @@ async def register_sale(
     )
     result = await db.execute(stmt)
     return result.scalar_one()
+
+
+@router.get("", response_model=list[SaleHistoryRead])
+async def list_sales(
+    customer_id: uuid.UUID | None = None,
+    document_type: SalesDocumentType | None = None,
+    status_filter: TransactionStatus | None = Query(default=None, alias="status"),
+    date_from: date | None = None,
+    date_to: date | None = None,
+    q: str | None = Query(default=None, max_length=30),
+    limit: int = Query(default=200, ge=1, le=500),
+    offset: int = Query(default=0, ge=0),
+    db: AsyncSession = Depends(get_db),
+    _current_user: User = Depends(require_roles(*_CAN_SELL)),
+):
+    """Historial de documentos del POS (ventas, proformas y remisiones).
+    Filtrable por cliente, tipo de documento (ficha), estado, rango de fechas y
+    numero de documento. Devuelve cada ficha enriquecida (cliente, bodega,
+    cajero, items con producto y pagos) para mostrar el detalle completo."""
+    stmt = (
+        select(Transaction)
+        .options(
+            selectinload(Transaction.items).selectinload(TransactionItem.product),
+            selectinload(Transaction.payments),
+            selectinload(Transaction.customer),
+            selectinload(Transaction.warehouse),
+            selectinload(Transaction.user),
+        )
+        .where(Transaction.transaction_type == TransactionType.VENTA)
+    )
+    if customer_id is not None:
+        stmt = stmt.where(Transaction.customer_id == customer_id)
+    if document_type is not None:
+        stmt = stmt.where(Transaction.document_type == document_type)
+    if status_filter is not None:
+        stmt = stmt.where(Transaction.status == status_filter)
+    if date_from is not None:
+        stmt = stmt.where(Transaction.created_at >= datetime.combine(date_from, time.min))
+    if date_to is not None:
+        # date_to inclusive: se toma hasta el inicio del dia siguiente
+        stmt = stmt.where(Transaction.created_at < datetime.combine(date_to + timedelta(days=1), time.min))
+    if q:
+        stmt = stmt.where(Transaction.document_number.ilike(f"%{q}%"))
+
+    stmt = stmt.order_by(Transaction.created_at.desc()).offset(offset).limit(limit)
+    result = await db.execute(stmt)
+    return list(result.scalars().all())
 
 
 @router.get("/{transaction_id}", response_model=TransactionRead)

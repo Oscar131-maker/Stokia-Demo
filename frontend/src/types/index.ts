@@ -145,7 +145,9 @@ export interface Transaction {
   total: string;
   notes: string | null;
   created_at: string;
-  warehouse: Warehouse | null;
+  customer?: Customer | null;
+  warehouse?: Warehouse | null;
+  user?: User | null;
   items: TransactionItem[];
   payments: Payment[];
 }
