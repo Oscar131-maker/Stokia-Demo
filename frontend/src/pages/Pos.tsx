@@ -9,10 +9,11 @@ import {
   listCustomers,
 } from "../api/catalog";
 import { registerSale, type PaymentInput } from "../api/sales";
+import { getWarehouseInventory } from "../api/inventory";
 import { getErrorMessage } from "../api/client";
 import { useCartStore } from "../store/cart";
 import { SkuTag } from "../components/SkuTag";
-import { formatMoney } from "../lib/format";
+import { formatMoney, formatQuantity } from "../lib/format";
 import { IconCart } from "../components/icons";
 import type { PaymentMethod, Product, SalesDocumentType } from "../types";
 
@@ -50,6 +51,18 @@ export function Pos() {
     queryKey: ["product-search", debouncedQuery],
     queryFn: () => searchProducts(debouncedQuery),
   });
+
+  // Existencias de la bodega seleccionada (requisito 3.6: el vendedor elige
+  // la bodega de origen "segun existencias disponibles").
+  const { data: warehouseStock } = useQuery({
+    queryKey: ["inventory", warehouseId],
+    queryFn: () => getWarehouseInventory(warehouseId!),
+    enabled: !!warehouseId,
+  });
+  const stockMap = useMemo(
+    () => new Map((warehouseStock ?? []).map((i) => [i.product_id, i.quantity])),
+    [warehouseStock],
+  );
 
   useEffect(() => {
     if (!warehouseId && warehouses && warehouses.length > 0) {
@@ -238,17 +251,36 @@ export function Pos() {
             <p className="text-sm text-muted">Sin resultados para "{debouncedQuery}"</p>
           )}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
-            {results?.map((product) => (
-              <button
-                key={product.id}
-                onClick={() => handleAddProduct(product)}
-                className="flex flex-col items-start gap-2 rounded-lg border-2 border-hairline bg-surface p-4 text-left transition-all hover:-translate-y-0.5 hover:border-accent hover:shadow-[3px_3px_0_0_rgba(232,89,12,0.25)]"
-              >
-                <SkuTag>{product.code}</SkuTag>
-                <p className="text-sm font-medium leading-snug text-ink">{product.name}</p>
-                <p className="mt-auto font-mono text-sm font-semibold text-accent">{formatMoney(product.base_cost)}</p>
-              </button>
-            ))}
+            {results?.map((product) => {
+              const stockQty = stockMap.get(product.id);
+              const outOfStock = stockQty != null && Number(stockQty) <= 0;
+              return (
+                <button
+                  key={product.id}
+                  onClick={() => handleAddProduct(product)}
+                  className="flex flex-col items-start gap-2 rounded-lg border-2 border-hairline bg-surface p-4 text-left transition-all hover:-translate-y-0.5 hover:border-accent hover:shadow-[3px_3px_0_0_rgba(232,89,12,0.25)]"
+                >
+                  <SkuTag>{product.code}</SkuTag>
+                  <p className="text-sm font-medium leading-snug text-ink">{product.name}</p>
+                  <div className="mt-auto flex w-full items-center justify-between gap-2">
+                    <p className="font-mono text-sm font-semibold text-accent">{formatMoney(product.base_cost)}</p>
+                    {warehouseId && (
+                      <span
+                        className={`text-[10px] font-bold uppercase ${
+                          stockQty == null || outOfStock ? "text-danger" : "text-success"
+                        }`}
+                      >
+                        {stockQty == null
+                          ? "Sin stock"
+                          : outOfStock
+                            ? "Agotado"
+                            : `${formatQuantity(stockQty)} disp.`}
+                      </span>
+                    )}
+                  </div>
+                </button>
+              );
+            })}
           </div>
         </div>
       </div>
@@ -303,7 +335,18 @@ export function Pos() {
                       onChange={(e) => updateLine(line.product.id, { unitPrice: Number(e.target.value) })}
                       className="w-24 rounded-md border-2 border-hairline bg-canvas px-2 py-1.5 text-center font-mono text-sm outline-none focus:border-accent"
                     />
-                    <span className="ml-auto font-mono text-sm font-semibold text-ink">
+                    <label className="ml-auto flex items-center gap-1" title="Descuento de linea">
+                      <span className="text-[10px] font-bold uppercase text-muted">Desc.</span>
+                      <input
+                        type="number"
+                        min={0}
+                        step="0.01"
+                        value={line.discount}
+                        onChange={(e) => updateLine(line.product.id, { discount: Number(e.target.value) })}
+                        className="w-20 rounded-md border-2 border-hairline bg-canvas px-2 py-1.5 text-right font-mono text-sm outline-none focus:border-accent"
+                      />
+                    </label>
+                    <span className="font-mono text-sm font-semibold text-ink">
                       {formatMoney(line.quantity * line.unitPrice - line.discount)}
                     </span>
                   </div>
