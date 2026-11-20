@@ -25,7 +25,7 @@ cmds = [
 
 [start]
 # $PORT lo inyecta Railway en runtime.
-cmd = "cd backend && /opt/venv/bin/alembic upgrade head && /opt/venv/bin/python -m app.seed && /opt/venv/bin/uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"
+cmd = "cd backend && /opt/venv/bin/alembic upgrade head && /opt/venv/bin/python -m app.seed && (/opt/venv/bin/python -m app.seed_demo || true) && /opt/venv/bin/uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"
 
 [variables]
 PYTHONUNBUFFERED = "1"
