@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import clsx from "clsx";
@@ -89,8 +90,30 @@ function docNumber(tx: Transaction): string {
 const PAGE_SIZE = 100;
 
 export function SalesHistory() {
-  // Filtros de fichas/documento
-  const [documentType, setDocumentType] = useState<SalesDocumentType | "">("");
+  // Filtros de fichas/documento. El estado vive en la URL (?ficha=) para que el
+  // submenu del POS pueda abrir el historial ya filtrado y compartir enlaces.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const fichaParam = (searchParams.get("ficha") as SalesDocumentType | null) ?? "";
+  const [documentType, setDocumentType] = useState<SalesDocumentType | "">(fichaParam);
+
+  // URL -> estado (clicks del submenu, boton atras/adelante)
+  useEffect(() => {
+    setDocumentType(fichaParam);
+  }, [fichaParam]);
+
+  // estado -> URL (clicks en las tabs de esta pagina)
+  const setDocType = (t: SalesDocumentType | "") => {
+    setDocumentType(t);
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        if (t) next.set("ficha", t);
+        else next.delete("ficha");
+        return next;
+      },
+      { replace: true },
+    );
+  };
   const [status, setStatus] = useState<"completada" | "anulada" | "">("");
   const [customerId, setCustomerId] = useState("");
   const [customerSearch, setCustomerSearch] = useState("");
@@ -163,7 +186,7 @@ export function SalesHistory() {
   }
 
   function clearFilters() {
-    setDocumentType("");
+    setDocType("");
     setStatus("");
     setCustomerId("");
     setCustomerSearch("");
@@ -198,13 +221,13 @@ export function SalesHistory() {
         <div className="mb-4 flex flex-wrap items-center gap-2">
           <span className="text-xs font-semibold uppercase tracking-wide text-muted">Ficha</span>
           <div className="flex overflow-hidden rounded-md border border-hairline">
-            <DocTypeTab label="Todas" active={documentType === ""} onClick={() => setDocumentType("")} />
+            <DocTypeTab label="Todas" active={documentType === ""} onClick={() => setDocType("")} />
             {(Object.keys(DOCUMENT_LABELS) as SalesDocumentType[]).map((t) => (
               <DocTypeTab
                 key={t}
                 label={DOCUMENT_LABELS[t]}
                 active={documentType === t}
-                onClick={() => setDocumentType(t)}
+                onClick={() => setDocType(t)}
               />
             ))}
           </div>

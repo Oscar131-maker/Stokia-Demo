@@ -52,6 +52,9 @@ const NAV_ITEMS: NavItem[] = [
     children: [
       { to: "/pos", label: "Nueva venta" },
       { to: "/pos/historial", label: "Historial" },
+      { to: "/pos/historial?ficha=venta", label: "Venta" },
+      { to: "/pos/historial?ficha=proforma", label: "Proforma" },
+      { to: "/pos/historial?ficha=remision", label: "Remisión" },
     ],
   },
   { to: "/caja", label: "Caja", icon: IconCash, roles: ["administrador", "gerencia", "cajero"] },
@@ -114,6 +117,15 @@ export function Layout() {
     );
 
   const closeMobile = () => setMobileOpen(false);
+
+  // Los children pueden llevar query string (?ficha=venta). NavLink solo compara
+  // pathname, asi que el estado activo se resuelve comparando path + query.
+  const isChildActive = (childTo: string) => {
+    const [path, query] = childTo.split("?");
+    if (location.pathname !== path) return false;
+    if (!query) return !new URLSearchParams(location.search).has("ficha");
+    return location.search.includes(query);
+  };
 
   return (
     <div className="flex min-h-screen">
@@ -202,14 +214,13 @@ export function Layout() {
                           key={child.to}
                           to={child.to}
                           end
-                          className={({ isActive }) =>
-                            clsx(
-                              "rounded-lg px-3 py-1.5 text-[13px] font-medium transition-colors",
-                              isActive
-                                ? "bg-accent/15 font-semibold text-accent"
-                                : "text-white/55 hover:bg-white/5 hover:text-white",
-                            )
-                          }
+                          onClick={closeMobile}
+                          className={clsx(
+                            "rounded-lg px-3 py-1.5 text-[13px] font-medium transition-colors",
+                            isChildActive(child.to)
+                              ? "bg-accent/15 font-semibold text-accent"
+                              : "text-white/55 hover:bg-white/5 hover:text-white",
+                          )}
                         >
                           {child.label}
                         </NavLink>
