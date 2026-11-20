@@ -1,0 +1,33 @@
+# Build del monolito con el pipeline Nixpacks de Railway (alternativa al builder
+# Docker, usado como workaround ante fallos de infraestructura del builder
+# Docker). Replica el Dockerfile: instala deps de frontend y backend, compila
+# React a backend/dist (FastAPI lo sirve desde ahi) y arranca uvicorn.
+
+[phases.setup]
+nixPkgs = ["nodejs_22", "python3", "python3Packages.pip", "python3Packages.virtualenv"]
+
+[phases.install]
+cmds = [
+  # Entorno virtual de Python (virtualenv funciona con python de nixpkgs, que
+  # puede no traer ensurepip; se hace fallback a venv por si acaso).
+  "virtualenv /opt/venv || python -m venv --copies /opt/venv",
+  "/opt/venv/bin/pip install --no-cache-dir -r backend/requirements.txt",
+  # --include=dev: Nixpacks puede correr con NODE_ENV=production y npm omitiria
+  # devDependencies, pero el build de Vite las necesita.
+  "cd frontend && npm ci --include=dev --no-audit --no-fund",
+]
+
+[phases.build]
+cmds = [
+  "cd frontend && npm run build",
+  "cp -r frontend/dist backend/dist",
+]
+
+[start]
+# $PORT lo inyecta Railway en runtime.
+cmd = "cd backend && /opt/venv/bin/alembic upgrade head && /opt/venv/bin/python -m app.seed && /opt/venv/bin/uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"
+
+[variables]
+PYTHONUNBUFFERED = "1"
+# Limite de memoria para el build de Vite en builders con poca RAM.
+NODE_OPTIONS = "--max-old-space-size=2048"
