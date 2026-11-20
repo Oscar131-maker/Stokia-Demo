@@ -113,7 +113,7 @@ export function Suppliers() {
   }
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-6 sm:px-8 sm:py-10">
+    <div className="mx-auto w-full max-w-[1600px] px-4 py-6 sm:px-8 sm:py-10">
       <header className="mb-8 flex items-center gap-2">
         <IconTruck className="h-6 w-6 text-primary" />
         <h1 className="font-display text-2xl font-bold sm:text-3xl text-ink">Proveedores</h1>

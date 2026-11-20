@@ -68,7 +68,7 @@ export function ReportsPage() {
   );
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-6 sm:px-8 sm:py-10">
+    <div className="mx-auto w-full max-w-[1600px] px-4 py-6 sm:px-8 sm:py-10">
       <header className="mb-6 flex items-center gap-2">
         <IconChart className="h-6 w-6 text-primary" />
         <div>

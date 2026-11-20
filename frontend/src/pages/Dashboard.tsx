@@ -9,7 +9,7 @@ export function Dashboard() {
   const { data, isLoading } = useQuery({ queryKey: ["dashboard"], queryFn: getDashboard, refetchInterval: 60000 });
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-8">
+    <div className="mx-auto w-full max-w-[1600px] px-4 py-6 sm:px-8">
       {/* Encabezado de bienvenida con barra de acento (estilo mockup) */}
       <header className="mb-8 flex items-center gap-4">
         <span className="h-12 w-1.5 rounded-full bg-accent" aria-hidden />

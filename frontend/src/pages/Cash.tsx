@@ -85,10 +85,10 @@ export function Cash() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl px-8 py-10">
+    <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-8 sm:py-10">
       <header className="mb-8 flex items-center gap-2">
         <IconCash className="h-6 w-6 text-primary" />
-        <h1 className="font-display text-3xl font-bold text-ink">Caja</h1>
+        <h1 className="font-display text-2xl font-bold sm:text-3xl text-ink">Caja</h1>
       </header>
 
       {closedResult && (

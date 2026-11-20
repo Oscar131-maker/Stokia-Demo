@@ -199,7 +199,7 @@ export function SalesHistory() {
   const canLoadMore = !!sales && sales.length >= limit;
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-8 sm:py-10">
+    <div className="mx-auto w-full max-w-[1600px] px-4 py-6 sm:px-8 sm:py-10">
       <header className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-2">
           <IconHistory className="h-6 w-6 text-primary" />
