@@ -55,6 +55,15 @@ from app.models.user import Role, RoleName, User
 
 NOW = datetime.now(timezone.utc)
 
+# Tasa USD -> NIO para escalar los montos del dataset a cordobas (misma que
+# la migracion b7e2c3a1f901 de conversion de moneda).
+RATE = Decimal("36.6243")
+
+
+def nio(value: str) -> Decimal:
+    """Convierte un monto del dataset (expresado en USD de referencia) a cordobas."""
+    return (Decimal(value) * RATE).quantize(Decimal("0.0001"))
+
 
 def days_ago(days: float, hour: int = 10) -> datetime:
     """Marca de tiempo retrofechada (hora aproximada del dia, UTC)."""
@@ -215,7 +224,7 @@ async def main() -> None:
             product = (await db.execute(select(Product).where(Product.code == code))).scalar_one_or_none()
             if product is None:
                 product = Product(code=code, name=name, category=category, brand=brand,
-                                  unit_of_measure=unit, base_cost=Decimal(cost))
+                                  unit_of_measure=unit, base_cost=nio(cost))
                 db.add(product)
                 await db.flush()
             products[code] = product
@@ -248,7 +257,7 @@ async def main() -> None:
             )
         )).scalar_one_or_none()
         if promo is not None and promo.fixed_price is None:
-            promo.fixed_price = Decimal("19.30")
+            promo.fixed_price = nio("19.30")
 
         # Precios especiales negociados por cliente (los mismos usados en las ventas demo).
         for code, cust, price in [
@@ -262,7 +271,7 @@ async def main() -> None:
                 )
             )).scalar_one_or_none()
             if existing_sp is None:
-                db.add(CustomerSpecialPrice(product_id=products[code].id, customer_id=cust.id, fixed_price=Decimal(price)))
+                db.add(CustomerSpecialPrice(product_id=products[code].id, customer_id=cust.id, fixed_price=nio(price)))
 
         # --- Caja abierta hoy (si no hay una) para que el POS funcione de inmediato ---
         open_register = (await db.execute(
@@ -271,7 +280,7 @@ async def main() -> None:
         if open_register is None:
             open_register = CashRegister(
                 opened_by_id=demo_users["cajero1"].id, status=CashRegisterStatus.ABIERTA,
-                opening_amount=Decimal("50.00"), opened_at=days_ago(0, 8), notes="DEMO caja del dia",
+                opening_amount=nio("50.00"), opened_at=days_ago(0, 8), notes="DEMO caja del dia",
             )
             db.add(open_register)
             await db.flush()
@@ -309,7 +318,7 @@ async def main() -> None:
         for code, name, category, brand, unit, cost, initial_qty, min_stock in PRODUCTS:
             if initial_qty <= 0:
                 continue
-            cost_d = Decimal(cost)
+            cost_d = nio(cost)
             qty_d = Decimal(initial_qty)
             sub = qty_d * cost_d
             p1_total += sub
@@ -331,7 +340,7 @@ async def main() -> None:
         for code, qty, cost in RESTOCK:
             product = products[code]
             prev_cost = product.base_cost
-            qty_d, cost_d = Decimal(qty), Decimal(cost)
+            qty_d, cost_d = Decimal(qty), nio(cost)
             # CPP = (stock_viejo * costo_viejo + cantidad_nueva * costo_nuevo) / stock_total
             new_cpp = ((balances[code] * prev_cost) + (qty_d * cost_d)) / (balances[code] + qty_d)
             new_cpp = new_cpp.quantize(Decimal("0.0001"))
@@ -351,7 +360,7 @@ async def main() -> None:
         for day in (10, 8, 6, 3, 2, 1):
             reg = CashRegister(
                 opened_by_id=cashier.id, closed_by_id=cashier.id, status=CashRegisterStatus.CERRADA,
-                opening_amount=Decimal("50.00"), opened_at=days_ago(day, 8), closed_at=days_ago(day, 19),
+                opening_amount=nio("50.00"), opened_at=days_ago(day, 8), closed_at=days_ago(day, 19),
                 notes=f"DEMO cierre dia -{day}", created_at=days_ago(day, 8),
             )
             db.add(reg)
@@ -360,7 +369,7 @@ async def main() -> None:
 
         # Ventas: deducen inventario con Kardex; la anulada lo revierte.
         for doc, day, cust_key, items, payments, status in SALES:
-            total = sum(Decimal(qty) * Decimal(price) for _, qty, price in items)
+            total = sum(Decimal(qty) * nio(price) for _, qty, price in items)
             sale = Transaction(
                 transaction_type=TransactionType.VENTA, document_type=SalesDocumentType.VENTA,
                 status=TransactionStatus.ANULADA if status == "anulada" else TransactionStatus.COMPLETADA,
@@ -373,7 +382,7 @@ async def main() -> None:
             db.add(sale)
             await db.flush()
             for code, qty, price in items:
-                qty_d, price_d = Decimal(qty), Decimal(price)
+                qty_d, price_d = Decimal(qty), nio(price)
                 db.add(TransactionItem(transaction_id=sale.id, product_id=products[code].id, quantity=qty_d,
                                        unit_cost=products[code].base_cost, unit_price=price_d, subtotal=qty_d * price_d))
                 kardex(code, MovementType.SALIDA_VENTA, -qty_d, products[code].base_cost,
@@ -382,12 +391,12 @@ async def main() -> None:
                     kardex(code, MovementType.DEVOLUCION_CLIENTE, qty_d, products[code].base_cost,
                            days_ago(day, 17), "transaction", sale.id, f"Reversion por anulacion {doc}")
             for method, amount in payments:
-                db.add(Payment(transaction_id=sale.id, method=PAY_METHOD[method], amount=Decimal(amount),
+                db.add(Payment(transaction_id=sale.id, method=PAY_METHOD[method], amount=nio(amount),
                                created_at=days_ago(day, 11)))
 
         # Remisiones: deducen inventario, sin pagos ni caja.
         for doc, day, cust_key, items in REMISSIONS:
-            total = sum(Decimal(qty) * Decimal(price) for _, qty, price in items)
+            total = sum(Decimal(qty) * nio(price) for _, qty, price in items)
             rem = Transaction(
                 transaction_type=TransactionType.VENTA, document_type=SalesDocumentType.REMISION,
                 status=TransactionStatus.COMPLETADA, document_number=doc, customer_id=customers[cust_key].id,
@@ -397,7 +406,7 @@ async def main() -> None:
             db.add(rem)
             await db.flush()
             for code, qty, price in items:
-                qty_d, price_d = Decimal(qty), Decimal(price)
+                qty_d, price_d = Decimal(qty), nio(price)
                 db.add(TransactionItem(transaction_id=rem.id, product_id=products[code].id, quantity=qty_d,
                                        unit_cost=products[code].base_cost, unit_price=price_d, subtotal=qty_d * price_d))
                 kardex(code, MovementType.SALIDA_VENTA, -qty_d, products[code].base_cost,
@@ -405,7 +414,7 @@ async def main() -> None:
 
         # Proformas: cotizaciones sin impacto en inventario ni caja.
         for doc, day, cust_key, items in PROFORMAS:
-            total = sum(Decimal(qty) * Decimal(price) for _, qty, price in items)
+            total = sum(Decimal(qty) * nio(price) for _, qty, price in items)
             pro = Transaction(
                 transaction_type=TransactionType.VENTA, document_type=SalesDocumentType.PROFORMA,
                 status=TransactionStatus.COMPLETADA, document_number=doc, customer_id=customers[cust_key].id,
@@ -415,7 +424,7 @@ async def main() -> None:
             db.add(pro)
             await db.flush()
             for code, qty, price in items:
-                qty_d, price_d = Decimal(qty), Decimal(price)
+                qty_d, price_d = Decimal(qty), nio(price)
                 db.add(TransactionItem(transaction_id=pro.id, product_id=products[code].id, quantity=qty_d,
                                        unit_cost=products[code].base_cost, unit_price=price_d, subtotal=qty_d * price_d))
 
@@ -423,20 +432,21 @@ async def main() -> None:
         movements_by_day: dict[int, Decimal] = {}
         for day, mtype, amount, concept in CASH_MOVEMENTS:
             db.add(CashMovement(cash_register_id=registers[day].id, user_id=cashier.id, movement_type=mtype,
-                                amount=Decimal(amount), concept=concept, created_at=days_ago(day, 14)))
+                                amount=nio(amount), concept=concept, created_at=days_ago(day, 14)))
             movements_by_day[day] = movements_by_day.get(day, Decimal(0)) + (
-                Decimal(amount) if mtype == CashMovementType.INGRESO else -Decimal(amount)
+                nio(amount) if mtype == CashMovementType.INGRESO else -nio(amount)
             )
 
         # Arqueo de cada caja cerrada: esperado = apertura + efectivo de ventas
         # completadas + movimientos; contado con pequena diferencia en algunos dias.
-        counted_override = {10: Decimal("0.50"), 6: Decimal("-0.50")}
+        # Diferencias de arqueo en valores literales NIO (sobrante/faltante de caja).
+        counted_override = {10: Decimal("5.00"), 6: Decimal("-5.00")}
         cash_sales_by_day: dict[int, Decimal] = {}
         for doc, day, cust_key, items, payments, status in SALES:
             if status == "anulada":
                 continue
             cash_sales_by_day[day] = cash_sales_by_day.get(day, Decimal(0)) + sum(
-                Decimal(amount) for method, amount in payments if method == "efectivo"
+                nio(amount) for method, amount in payments if method == "efectivo"
             )
         for day, reg in registers.items():
             if day == 0:
@@ -455,9 +465,9 @@ async def main() -> None:
         audit_entries = [
             ("crear", "product", "Alta de catalogo inicial (21 productos)", 35),
             ("actualizar", "product", "Recalculo de CPP tras OC-00002", 12),
-            ("abrir", "cash_register", "Apertura de caja con $50.00", 10),
+            ("abrir", "cash_register", "Apertura de caja con C$1,831.22", 10),
             ("crear", "transaction", "Venta V-00003 a Construcciones Andina", 8),
-            ("cerrar", "cash_register", "Cierre de caja, diferencia $-0.50", 6),
+            ("cerrar", "cash_register", "Cierre de caja, diferencia C$-5.00", 6),
             ("anular", "transaction", "Anulacion de V-00010 (devolucion)", 2),
             ("abrir", "cash_register", "Apertura de caja del dia", 0),
             ("crear", "transaction", "Venta V-00014 a Ferreteria El Tornillo", 0),
