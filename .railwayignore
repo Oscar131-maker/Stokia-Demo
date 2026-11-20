@@ -1,0 +1,28 @@
+# Railway: archivos que NO se suben como contexto de build.
+# Mantiene el upload minimo para evitar fallos del builder por contexto pesado.
+
+.git/
+venv/
+backend/venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.env
+.pytest_cache/
+.alembic/
+
+frontend/node_modules/
+frontend/dist/
+frontend/test-results/
+frontend/playwright-report/
+frontend/playwright/.cache/
+
+.agents/
+.claude/
+.codeium/
+.devin/
+.skills-lock.json
+
+*.md
+!RAILWAY.md

@@ -1,11 +1,15 @@
+# syntax=docker/dockerfile:1
 # Monolito: construye el frontend con Node y luego corre el backend con FastAPI,
 # sirviendo los archivos estaticos de React desde el mismo puerto.
 
 # Etapa 1: Build del frontend React
-FROM node:20-alpine AS frontend-builder
+FROM node:22-alpine AS frontend-builder
 WORKDIR /app/frontend
-COPY frontend/package*.json ./
-RUN npm install
+COPY frontend/package.json frontend/package-lock.json ./
+# npm ci = instalacion determinista desde el lockfile (nunca deriva versiones).
+# El limite de memoria evita OOM del bundler en builders con poca RAM.
+ENV NODE_OPTIONS=--max-old-space-size=2048
+RUN npm ci --no-audit --no-fund
 COPY frontend/ ./
 RUN npm run build
 
