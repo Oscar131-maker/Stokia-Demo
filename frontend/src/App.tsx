@@ -30,7 +30,17 @@ function ProtectedRoute({ children }: { children: ReactNode }) {
 export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <Toaster position="top-right" toastOptions={{ style: { fontFamily: "Poppins, sans-serif", fontSize: "0.875rem" } }} />
+      <Toaster
+        position="top-right"
+        toastOptions={{
+          style: {
+            fontFamily: "Poppins, sans-serif",
+            fontSize: "0.875rem",
+            maxWidth: "min(92vw, 420px)",
+            wordBreak: "break-word",
+          },
+        }}
+      />
       <BrowserRouter>
         <Routes>
           <Route path="/login" element={<Login />} />
