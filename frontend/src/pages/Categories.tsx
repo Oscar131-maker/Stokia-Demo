@@ -57,11 +57,11 @@ export function CategoriesPage() {
   }
 
   return (
-    <div className="mx-auto max-w-4xl px-8 py-10">
-      <header className="mb-8 flex items-center justify-between">
+    <div className="mx-auto max-w-4xl px-4 py-6 sm:px-8 sm:py-10">
+      <header className="mb-8 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <IconBox className="h-6 w-6 text-primary" />
-          <h1 className="font-display text-3xl font-bold text-ink">Categorias</h1>
+          <h1 className="font-display text-2xl font-bold sm:text-3xl text-ink">Categorias</h1>
         </div>
         <button
           onClick={openCreate}
@@ -71,7 +71,7 @@ export function CategoriesPage() {
         </button>
       </header>
 
-      <div className="rounded-xl border border-hairline bg-surface p-6">
+      <div className="rounded-xl border border-hairline bg-surface p-4 sm:p-6">
         {isLoading ? (
           <p className="text-sm text-muted">Cargando categorias...</p>
         ) : (
@@ -117,7 +117,7 @@ export function CategoriesPage() {
                 {editing ? "Editar categoria" : "Nueva categoria"}
               </h2>
             </div>
-            <div className="overflow-y-auto p-6">
+            <div className="overflow-y-auto p-4 sm:p-6">
               <div className="space-y-4">
                 <div>
                   <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-muted">Nombre</label>

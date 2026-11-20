@@ -94,7 +94,7 @@ export function Cash() {
       {closedResult && (
         <div className="mb-6 rounded-xl border border-hairline bg-surface p-6">
           <h2 className="mb-4 font-display text-lg font-semibold text-ink">Resultado del cierre</h2>
-          <div className="grid grid-cols-3 gap-4 text-center">
+          <div className="grid grid-cols-1 gap-4 text-center sm:grid-cols-3">
             <div>
               <p className="text-xs uppercase tracking-wide text-muted">Esperado</p>
               <p className="font-mono text-lg font-semibold text-ink">{formatMoney(closedResult.expected_amount ?? "0")}</p>
@@ -170,7 +170,7 @@ export function Cash() {
                 </button>
               ))}
             </div>
-            <div className="mb-3 grid grid-cols-[120px_1fr] gap-3">
+            <div className="mb-3 grid grid-cols-1 gap-3 sm:grid-cols-[120px_1fr]">
               <input
                 type="number"
                 min={0}

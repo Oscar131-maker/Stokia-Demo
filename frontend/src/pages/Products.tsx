@@ -48,12 +48,12 @@ export function ProductsPage() {
   }, [products, category]);
 
   return (
-    <div className="mx-auto max-w-5xl px-8 py-10">
-      <header className="mb-8 flex items-center justify-between">
+    <div className="mx-auto max-w-5xl px-4 py-6 sm:px-8 sm:py-10">
+      <header className="mb-8 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <IconTag className="h-6 w-6 text-primary" />
           <div>
-            <h1 className="font-display text-3xl font-bold text-ink">Productos</h1>
+            <h1 className="font-display text-2xl font-bold sm:text-3xl text-ink">Productos</h1>
             <p className="text-sm text-muted">Catalogo, listas de precios y precios especiales por cliente</p>
           </div>
         </div>
@@ -90,7 +90,7 @@ export function ProductsPage() {
         </select>
       </div>
 
-      <div className="rounded-xl border border-hairline bg-surface p-6">
+      <div className="rounded-xl border border-hairline bg-surface p-4 sm:p-6">
         {isLoading ? (
           <p className="text-sm text-muted">Cargando productos...</p>
         ) : filtered.length === 0 ? (
@@ -211,7 +211,7 @@ function ProductFormModal({ product, onClose }: { product: Product | null; onClo
             <IconClose className="h-4.5 w-4.5" />
           </button>
         </div>
-        <div className="grid grid-cols-2 gap-3 p-5">
+        <div className="grid grid-cols-1 gap-3 p-5 sm:grid-cols-2">
           <label className="flex flex-col gap-1">
             <span className="text-xs font-semibold uppercase tracking-wide text-muted">Codigo</span>
             <input
@@ -447,7 +447,7 @@ function PriceListsTab({ product }: { product: Product }) {
           <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-primary">
             Editar {editingPrice.price_list?.name ?? "lista"}
           </p>
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <label className="flex flex-col gap-1">
               <span className="text-[11px] font-semibold text-muted">Margen %</span>
               <input

@@ -150,16 +150,16 @@ export function WarehousesPage() {
   }
 
   return (
-    <div className="mx-auto max-w-5xl px-8 py-10">
-      <header className="mb-8 flex items-center justify-between">
+    <div className="mx-auto max-w-5xl px-4 py-6 sm:px-8 sm:py-10">
+      <header className="mb-8 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <IconBox className="h-6 w-6 text-primary" />
-          <h1 className="font-display text-3xl font-bold text-ink">Bodegas</h1>
+          <h1 className="font-display text-2xl font-bold sm:text-3xl text-ink">Bodegas</h1>
         </div>
       </header>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_320px]">
-        <div className="rounded-xl border border-hairline bg-surface p-6">
+        <div className="rounded-xl border border-hairline bg-surface p-4 sm:p-6">
           {selected.size > 0 && (
             <button
               onClick={() => deactivateMutation.mutate(Array.from(selected))}
@@ -213,7 +213,7 @@ export function WarehousesPage() {
           </table>
         </div>
 
-        <form onSubmit={handleSubmit} className="h-fit rounded-xl border border-hairline bg-surface p-6">
+        <form onSubmit={handleSubmit} className="h-fit rounded-xl border border-hairline bg-surface p-4 sm:p-6">
           <h2 className="mb-4 font-display text-base font-semibold text-ink">
             {editing ? "Editar bodega" : "Nueva bodega"}
           </h2>
@@ -264,7 +264,7 @@ export function WarehousesPage() {
                 Asignar producto a {assign.warehouse?.name}
               </h2>
             </div>
-            <div className="overflow-y-auto p-6">
+            <div className="overflow-y-auto p-4 sm:p-6">
               <div className="space-y-4">
                 <div>
                   <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-muted">Producto</label>

@@ -80,6 +80,7 @@ export function Layout() {
   const location = useLocation();
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
   const [mini, setMini] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   const { data: register } = useQuery({
     queryKey: ["current-register"],
@@ -112,37 +113,49 @@ export function Layout() {
         : "text-white/65 hover:bg-white/5 hover:text-white",
     );
 
+  const closeMobile = () => setMobileOpen(false);
+
   return (
     <div className="flex min-h-screen">
-      {/* Sidebar navy con acento amarillo (identidad Stokia). */}
+      {/* Backdrop del drawer movil */}
+      {mobileOpen && (
+        <button
+          aria-label="Cerrar menú"
+          onClick={closeMobile}
+          className="fixed inset-0 z-40 bg-ink/50 lg:hidden"
+        />
+      )}
+
+      {/* Sidebar navy con acento amarillo (identidad Stokia). En movil es un
+          drawer off-canvas; en escritorio es fija y puede colapsar a iconos. */}
       <aside
         className={clsx(
-          "relative flex shrink-0 flex-col justify-between overflow-hidden bg-primary text-white/90 transition-all duration-200",
-          mini ? "w-[76px]" : "w-64",
+          "fixed inset-y-0 left-0 z-50 flex w-64 shrink-0 flex-col justify-between overflow-hidden bg-primary text-white/90 transition-all duration-200 lg:static lg:translate-x-0",
+          mini && "lg:w-[76px]",
+          mobileOpen ? "translate-x-0" : "-translate-x-full",
         )}
       >
-        <div className="relative z-10">
+        <div className="relative z-10 min-h-0 flex-1 overflow-y-auto">
           {/* Logo de marca */}
-          <div className={clsx("flex items-center gap-3 px-5 pb-6 pt-6", mini && "justify-center px-0")}>
+          <div className={clsx("flex items-center gap-3 px-5 pb-6 pt-6", mini && "lg:justify-center lg:px-0")}>
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent">
               <IconWrenchBolt className="h-5.5 w-5.5 text-primary" />
             </div>
-            {!mini && (
-              <div className="leading-tight">
-                <p className="font-display text-lg font-bold tracking-tight text-white">Stokia</p>
-                <p className="text-[10px] font-medium text-white/50">Gestión para Ferreterías</p>
-              </div>
-            )}
+            <div className={clsx("leading-tight", mini && "lg:hidden")}>
+              <p className="font-display text-lg font-bold tracking-tight text-white">Stokia</p>
+              <p className="text-[10px] font-medium text-white/50">Gestión para Ferreterías</p>
+            </div>
           </div>
 
-          <nav className={clsx("flex flex-col gap-1", mini ? "px-3" : "px-4")}>
+          <nav className={clsx("flex flex-col gap-1 px-4 pb-4", mini && "lg:px-3")}>
             {visibleItems.map((item) => {
-              if (!item.children || mini) {
+              if (!item.children) {
                 return (
                   <NavLink
                     key={item.to}
                     to={item.to!}
                     title={item.label}
+                    onClick={closeMobile}
                     className={({ isActive }) =>
                       linkClass(
                         isActive ||
@@ -151,7 +164,7 @@ export function Layout() {
                     }
                   >
                     <item.icon className="h-5 w-5 shrink-0" />
-                    {!mini && item.label}
+                    <span className={clsx(mini && "lg:hidden")}>{item.label}</span>
                   </NavLink>
                 );
               }
@@ -161,13 +174,20 @@ export function Layout() {
               return (
                 <div key={item.label}>
                   <div className="flex items-center">
-                    <NavLink to={item.to!} className={({ isActive }) => clsx(linkClass(isActive || inSection), "flex-1")}>
+                    <NavLink
+                      to={item.to!}
+                      onClick={closeMobile}
+                      className={({ isActive }) => clsx(linkClass(isActive || inSection), "flex-1")}
+                    >
                       <item.icon className="h-5 w-5 shrink-0" />
-                      {item.label}
+                      <span className={clsx(mini && "lg:hidden")}>{item.label}</span>
                     </NavLink>
                     <button
                       onClick={() => setCollapsed((c) => ({ ...c, [item.label]: expanded }))}
-                      className="rounded-md p-1.5 text-white/40 transition-colors hover:bg-white/10 hover:text-white"
+                      className={clsx(
+                        "rounded-md p-1.5 text-white/40 transition-colors hover:bg-white/10 hover:text-white",
+                        mini && "lg:hidden",
+                      )}
                       title={expanded ? "Contraer" : "Expandir"}
                     >
                       <IconChevron
@@ -175,7 +195,7 @@ export function Layout() {
                       />
                     </button>
                   </div>
-                  {expanded && (
+                  {expanded && !mini && (
                     <div className="ml-[27px] flex flex-col gap-0.5 border-l border-white/10 pl-3">
                       {item.children.map((child) => (
                         <NavLink
@@ -203,50 +223,45 @@ export function Layout() {
         </div>
 
         {/* Pie: estado de caja + usuario */}
-        <div className={clsx("relative z-10 border-t border-white/10", mini ? "px-3 py-4" : "px-5 py-4")}>
-          {!mini ? (
-            <>
-              <div className="mb-3 flex items-center justify-between text-xs text-white/60">
-                <span>Caja</span>
-                {register ? (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-success/20 px-2 py-0.5 font-semibold text-success">
-                    <span className="h-1.5 w-1.5 rounded-full bg-success" /> Abierta
-                  </span>
-                ) : (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2 py-0.5 font-semibold text-white/60">
-                    Cerrada
-                  </span>
-                )}
-              </div>
-              <div className="flex items-center justify-between gap-2">
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-semibold text-white">{user?.full_name}</p>
-                  <p className="text-xs text-white/50">{user && roleLabel(user.role.name)}</p>
-                </div>
-                <button
-                  onClick={handleLogout}
-                  className="shrink-0 rounded-lg p-2 text-white/60 transition-colors hover:bg-white/10 hover:text-accent"
-                  title="Cerrar sesión"
-                >
-                  <IconLogout className="h-4.5 w-4.5" />
-                </button>
-              </div>
-            </>
-          ) : (
-            <div className="flex flex-col items-center gap-3">
-              <span
-                className={clsx("h-2.5 w-2.5 rounded-full", register ? "bg-success" : "bg-white/30")}
-                title={register ? "Caja abierta" : "Caja cerrada"}
-              />
-              <button
-                onClick={handleLogout}
-                className="rounded-lg p-2 text-white/60 transition-colors hover:bg-white/10 hover:text-accent"
-                title="Cerrar sesión"
-              >
-                <IconLogout className="h-4.5 w-4.5" />
-              </button>
+        <div className={clsx("relative z-10 border-t border-white/10 px-5 py-4", mini && "lg:px-3")}>
+          <div
+            className={clsx(
+              "mb-3 flex items-center justify-between text-xs text-white/60",
+              mini && "lg:hidden",
+            )}
+          >
+            <span>Caja</span>
+            {register ? (
+              <span className="inline-flex items-center gap-1 rounded-full bg-success/20 px-2 py-0.5 font-semibold text-success">
+                <span className="h-1.5 w-1.5 rounded-full bg-success" /> Abierta
+              </span>
+            ) : (
+              <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2 py-0.5 font-semibold text-white/60">
+                Cerrada
+              </span>
+            )}
+          </div>
+          <div className={clsx("flex items-center gap-2", mini ? "lg:flex-col lg:gap-3" : "justify-between")}>
+            <span
+              className={clsx(
+                "hidden h-2.5 w-2.5 rounded-full",
+                register ? "bg-success" : "bg-white/30",
+                mini && "lg:inline",
+              )}
+              title={register ? "Caja abierta" : "Caja cerrada"}
+            />
+            <div className={clsx("min-w-0", mini && "lg:hidden")}>
+              <p className="truncate text-sm font-semibold text-white">{user?.full_name}</p>
+              <p className="text-xs text-white/50">{user && roleLabel(user.role.name)}</p>
             </div>
-          )}
+            <button
+              onClick={handleLogout}
+              className="shrink-0 rounded-lg p-2 text-white/60 transition-colors hover:bg-white/10 hover:text-accent"
+              title="Cerrar sesión"
+            >
+              <IconLogout className="h-4.5 w-4.5" />
+            </button>
+          </div>
         </div>
 
         {/* Adorno: silueta de herramienta como en los mockups */}
@@ -258,7 +273,7 @@ export function Layout() {
 
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Topbar navy con buscador, sucursal y usuario */}
-        <header className="relative z-20 flex h-16 shrink-0 items-center gap-4 bg-primary px-5">
+        <header className="relative z-20 flex h-16 shrink-0 items-center gap-3 bg-primary px-3 sm:gap-4 sm:px-5">
           {/* Acentos amarillos diagonales (motivo de marca) */}
           <div className="pointer-events-none absolute right-0 top-0 h-full w-40 overflow-hidden" aria-hidden>
             <div className="absolute -right-10 top-0 h-24 w-16 -skew-x-12 bg-accent/90" />
@@ -266,9 +281,12 @@ export function Layout() {
           </div>
 
           <button
-            onClick={() => setMini((m) => !m)}
-            className="rounded-lg p-2 text-white/70 transition-colors hover:bg-white/10 hover:text-white"
-            title={mini ? "Expandir menú" : "Colapsar menú"}
+            onClick={() => {
+              setMobileOpen((v) => !v);
+              setMini((m) => !m);
+            }}
+            className="shrink-0 rounded-lg p-2 text-white/70 transition-colors hover:bg-white/10 hover:text-white"
+            title="Mostrar/ocultar menú"
           >
             <IconMenu className="h-5 w-5" />
           </button>

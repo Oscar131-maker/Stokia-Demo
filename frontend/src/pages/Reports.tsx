@@ -68,11 +68,11 @@ export function ReportsPage() {
   );
 
   return (
-    <div className="mx-auto max-w-5xl px-8 py-10">
+    <div className="mx-auto max-w-5xl px-4 py-6 sm:px-8 sm:py-10">
       <header className="mb-6 flex items-center gap-2">
         <IconChart className="h-6 w-6 text-primary" />
         <div>
-          <h1 className="font-display text-3xl font-bold text-ink">Reportes de ventas</h1>
+          <h1 className="font-display text-2xl font-bold sm:text-3xl text-ink">Reportes de ventas</h1>
           <p className="text-sm text-muted">Ventas por periodo, usuario, producto y categoria</p>
         </div>
         {isFetching && !isLoading && <span className="ml-auto text-xs text-muted">Actualizando...</span>}
@@ -178,14 +178,14 @@ export function ReportsPage() {
       </div>
 
       {/* Resumen */}
-      <div className="mb-6 grid grid-cols-3 gap-4">
+      <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
         <SummaryCard label="Documentos" value={String(totals.documents)} />
         <SummaryCard label="Unidades vendidas" value={formatQuantity(totals.quantity)} />
         <SummaryCard label="Total vendido" value={formatMoney(totals.total)} accent />
       </div>
 
       {/* Resultado */}
-      <div className="rounded-xl border border-hairline bg-surface p-6">
+      <div className="rounded-xl border border-hairline bg-surface p-4 sm:p-6">
         {isLoading ? (
           <p className="text-sm text-muted">Cargando reporte...</p>
         ) : !rows || rows.length === 0 ? (

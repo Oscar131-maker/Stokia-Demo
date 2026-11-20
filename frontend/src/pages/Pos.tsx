@@ -217,10 +217,10 @@ export function Pos() {
   }
 
   return (
-    <div className="grid h-[calc(100vh-4rem)] grid-cols-1 lg:grid-cols-[1fr_400px]">
+    <div className="flex flex-col lg:grid lg:h-[calc(100vh-4rem)] lg:grid-cols-[1fr_400px]">
       {/* Columna izquierda: catalogo */}
-      <div className="flex flex-col overflow-hidden border-r border-hairline">
-        <div className="px-6 pb-3 pt-6">
+      <div className="flex flex-col border-b border-hairline lg:border-b-0 lg:border-r lg:overflow-hidden">
+        <div className="px-4 pb-3 pt-5 sm:px-6 sm:pt-6">
           <h1 className="flex items-center gap-2 font-display text-2xl font-bold text-ink">
             <IconCart className="h-6 w-6 text-primary" /> Punto de Venta
           </h1>
@@ -228,8 +228,8 @@ export function Pos() {
         </div>
 
         {/* Buscador + bodega + tipo de documento */}
-        <div className="flex flex-wrap items-center gap-3 px-6 pb-3">
-          <div className="relative min-w-[260px] flex-1">
+        <div className="flex flex-wrap items-center gap-3 px-4 pb-3 sm:px-6">
+          <div className="relative min-w-[200px] flex-1">
             <IconSearch className="pointer-events-none absolute left-3.5 top-1/2 h-4.5 w-4.5 -translate-y-1/2 text-muted" />
             <input
               autoFocus
@@ -273,7 +273,7 @@ export function Pos() {
         </div>
 
         {/* Chips de categoria */}
-        <div className="flex flex-wrap items-center gap-2 px-6 pb-4">
+        <div className="flex flex-wrap items-center gap-2 px-4 pb-4 sm:px-6">
           <button
             onClick={() => setCategoryFilter("")}
             className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors ${
@@ -300,7 +300,7 @@ export function Pos() {
         </div>
 
         {/* Grid de productos */}
-        <div className="flex-1 overflow-y-auto px-6 pb-6">
+        <div className="px-4 pb-6 sm:px-6 lg:flex-1 lg:overflow-y-auto">
           {isFetching && <p className="text-sm text-muted">Buscando...</p>}
           {!isFetching && visibleResults?.length === 0 && debouncedQuery && (
             <p className="text-sm text-muted">Sin resultados para "{debouncedQuery}"</p>
@@ -359,8 +359,8 @@ export function Pos() {
       </div>
 
       {/* Columna derecha: detalle de venta */}
-      <div className="flex flex-col overflow-hidden bg-surface">
-        <div className="flex items-center gap-2 border-b border-hairline px-5 pb-3 pt-5">
+      <div className="flex flex-col bg-surface lg:overflow-hidden">
+        <div className="flex items-center gap-2 border-b border-hairline px-4 pb-3 pt-5 sm:px-5">
           <IconUser className="h-4.5 w-4.5 text-primary" />
           <select
             value={customerId ?? ""}
@@ -376,7 +376,7 @@ export function Pos() {
           </select>
         </div>
 
-        <div className="flex items-center justify-between px-5 pb-2 pt-4">
+        <div className="flex items-center justify-between px-4 pb-2 pt-4 sm:px-5">
           <h2 className="flex items-center gap-2 font-display text-base font-semibold text-ink">
             <IconCart className="h-4.5 w-4.5 text-primary" />
             Detalle de Venta <span className="text-muted">({lines.length})</span>
@@ -391,7 +391,7 @@ export function Pos() {
           )}
         </div>
 
-        <div className="flex-1 overflow-y-auto px-5">
+        <div className="px-4 sm:px-5 lg:flex-1 lg:overflow-y-auto">
           {lines.length === 0 ? (
             <div className="flex h-40 flex-col items-center justify-center gap-2 text-muted">
               <IconCart className="h-8 w-8" />
@@ -399,18 +399,18 @@ export function Pos() {
             </div>
           ) : (
             <>
-              <div className="grid grid-cols-[1fr_auto_auto_auto_24px] gap-x-2 border-b border-hairline pb-2 text-[10px] font-semibold uppercase tracking-wide text-muted">
+              <div className="grid grid-cols-[1fr_auto_auto_auto_24px] gap-x-1.5 border-b border-hairline pb-2 text-[10px] font-semibold uppercase tracking-wide text-muted">
                 <span>Producto</span>
-                <span className="w-24 text-center">Cant.</span>
-                <span className="w-20 text-right">P. Unitario</span>
-                <span className="w-20 text-right">Subtotal</span>
+                <span className="w-[88px] text-center">Cant.</span>
+                <span className="w-16 text-right">P. Unit.</span>
+                <span className="w-16 text-right">Subtotal</span>
                 <span />
               </div>
               <ul className="flex flex-col">
                 {lines.map((line) => (
                   <li
                     key={line.product.id}
-                    className="grid grid-cols-[1fr_auto_auto_auto_24px] items-center gap-x-2 border-b border-hairline/70 py-3 last:border-0"
+                    className="grid grid-cols-[1fr_auto_auto_auto_24px] items-center gap-x-1.5 border-b border-hairline/70 py-3 last:border-0"
                   >
                     <div className="min-w-0">
                       <p className="truncate text-[13px] font-medium leading-tight text-ink">
@@ -427,7 +427,7 @@ export function Pos() {
                         </span>
                       )}
                     </div>
-                    <div className="flex w-24 items-center justify-center gap-1">
+                    <div className="flex w-[88px] items-center justify-center gap-0.5">
                       <button
                         onClick={() =>
                           updateLine(line.product.id, { quantity: Math.max(0.0001, line.quantity - 1) })
@@ -442,7 +442,7 @@ export function Pos() {
                         step="1"
                         value={line.quantity}
                         onChange={(e) => updateLine(line.product.id, { quantity: Number(e.target.value) })}
-                        className="w-10 bg-transparent text-center font-mono text-sm font-semibold text-ink outline-none"
+                        className="w-9 bg-transparent text-center font-mono text-sm font-semibold text-ink outline-none"
                       />
                       <button
                         onClick={() => updateLine(line.product.id, { quantity: line.quantity + 1 })}
@@ -457,10 +457,10 @@ export function Pos() {
                       step="0.01"
                       value={line.unitPrice}
                       onChange={(e) => updateLine(line.product.id, { unitPrice: Number(e.target.value) })}
-                      className="w-20 rounded-md border border-transparent bg-transparent px-1 py-0.5 text-right font-mono text-xs text-body outline-none transition-colors hover:border-hairline focus:border-primary"
+                      className="w-16 rounded-md border border-transparent bg-transparent px-1 py-0.5 text-right font-mono text-xs text-body outline-none transition-colors hover:border-hairline focus:border-primary"
                       title="Precio unitario (editable)"
                     />
-                    <span className="w-20 text-right font-mono text-[13px] font-semibold text-ink">
+                    <span className="w-16 text-right font-mono text-[13px] font-semibold text-ink">
                       {formatMoney(line.quantity * line.unitPrice - line.discount)}
                     </span>
                     <button
@@ -477,7 +477,7 @@ export function Pos() {
           )}
         </div>
 
-        <div className="border-t border-hairline px-5 py-4">
+        <div className="border-t border-hairline px-4 py-4 sm:px-5">
           {/* Descuento por linea (compacto, opcional) */}
           {lines.length > 0 && (
             <details className="mb-3">
@@ -590,7 +590,7 @@ export function Pos() {
             </div>
           )}
 
-          <div className="grid grid-cols-[1fr_auto] gap-2">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_auto]">
             {documentType !== "proforma" && (
               <button onClick={() => handleCheckout("proforma")} disabled={submitting} className="btn-ghost">
                 <IconReceipt className="h-4 w-4" /> Generar Cotización
@@ -599,7 +599,7 @@ export function Pos() {
             <button
               onClick={() => handleCheckout()}
               disabled={submitting}
-              className={`btn-brand px-6 font-bold ${documentType === "proforma" ? "col-span-2" : ""}`}
+              className={`btn-brand px-6 font-bold ${documentType === "proforma" ? "col-span-full" : ""}`}
             >
               {submitting ? "Procesando..." : `Cobrar ${DOCUMENT_LABELS[documentType]}`}
             </button>

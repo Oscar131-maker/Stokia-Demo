@@ -49,6 +49,30 @@
   }
   thead th {
     padding-top: 0.625rem;
+    white-space: nowrap;
+  }
+
+  /* Guard anti-overflow horizontal global (moviles hasta ~300px). */
+  html,
+  body {
+    overflow-x: clip;
+  }
+
+  /* Todo contenedor con una tabla como hija directa gana scroll horizontal
+     automatico cuando la tabla no cabe (moviles/tablets). */
+  div:has(> table),
+  section:has(> table),
+  form:has(> table) {
+    overflow-x: auto;
+  }
+
+  /* Evita el zoom automatico de iOS/Android al enfocar inputs <16px. */
+  @media (max-width: 640px) {
+    input,
+    select,
+    textarea {
+      font-size: 16px;
+    }
   }
 }
 

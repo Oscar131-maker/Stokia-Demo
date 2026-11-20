@@ -143,14 +143,14 @@ export function Customers() {
   }
 
   return (
-    <div className="mx-auto max-w-5xl px-8 py-10">
+    <div className="mx-auto max-w-5xl px-4 py-6 sm:px-8 sm:py-10">
       <header className="mb-8 flex items-center gap-2">
         <IconUsers className="h-6 w-6 text-primary" />
-        <h1 className="font-display text-3xl font-bold text-ink">Clientes</h1>
+        <h1 className="font-display text-2xl font-bold sm:text-3xl text-ink">Clientes</h1>
       </header>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_320px]">
-        <div className="rounded-xl border border-hairline bg-surface p-6">
+        <div className="rounded-xl border border-hairline bg-surface p-4 sm:p-6">
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -231,7 +231,7 @@ export function Customers() {
           )}
         </div>
 
-        <form onSubmit={handleSubmit} className="h-fit rounded-xl border border-hairline bg-surface p-6">
+        <form onSubmit={handleSubmit} className="h-fit rounded-xl border border-hairline bg-surface p-4 sm:p-6">
           <h2 className="mb-4 font-display text-base font-semibold text-ink">
             {editing ? "Editar cliente" : "Nuevo cliente"}
           </h2>
@@ -294,7 +294,7 @@ export function Customers() {
                 Cerrar
               </button>
             </div>
-            <div className="overflow-y-auto p-6">
+            <div className="overflow-y-auto p-4 sm:p-6">
               {loadingSales ? (
                 <p className="text-sm text-muted">Cargando historial...</p>
               ) : !sales || sales.length === 0 ? (

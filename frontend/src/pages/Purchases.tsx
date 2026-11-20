@@ -49,11 +49,11 @@ export function PurchasesPage() {
   const { data: warehouses } = useQuery({ queryKey: ["warehouses"], queryFn: listWarehouses });
 
   return (
-    <div className="mx-auto max-w-6xl px-8 py-10">
+    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-8 sm:py-10">
       <header className="mb-6 flex items-center gap-2">
         <IconTruck className="h-6 w-6 text-primary" />
         <div>
-          <h1 className="font-display text-3xl font-bold text-ink">Compras</h1>
+          <h1 className="font-display text-2xl font-bold sm:text-3xl text-ink">Compras</h1>
           <p className="text-sm text-muted">Recepcion de mercaderia, historial y comparativo de costos</p>
         </div>
       </header>
@@ -118,7 +118,7 @@ export function PurchasesPage() {
 
           <div className="overflow-hidden rounded-xl border border-hairline bg-surface">
             {isLoading ? (
-              <p className="p-6 text-sm text-muted">Cargando compras...</p>
+              <p className="p-4 sm:p-6 text-sm text-muted">Cargando compras...</p>
             ) : !purchases || purchases.length === 0 ? (
               <p className="py-10 text-center text-sm text-muted">Sin recepciones de compra con estos filtros.</p>
             ) : (
@@ -239,7 +239,7 @@ function NewPurchaseForm({
 
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_360px]">
-      <div className="rounded-xl border border-hairline bg-surface p-6">
+      <div className="rounded-xl border border-hairline bg-surface p-4 sm:p-6">
         <h2 className="mb-4 font-display text-base font-semibold text-ink">Productos a recibir</h2>
 
         <div className="relative mb-4">
@@ -335,7 +335,7 @@ function NewPurchaseForm({
         )}
       </div>
 
-      <div className="h-fit rounded-xl border border-hairline bg-surface p-6">
+      <div className="h-fit rounded-xl border border-hairline bg-surface p-4 sm:p-6">
         <h2 className="mb-4 font-display text-base font-semibold text-ink">Datos de la compra</h2>
         <div className="flex flex-col gap-3">
           <label className="flex flex-col gap-1">
@@ -420,7 +420,7 @@ function CostComparison() {
   }, [rows]);
 
   return (
-    <div className="rounded-xl border border-hairline bg-surface p-6">
+    <div className="rounded-xl border border-hairline bg-surface p-4 sm:p-6">
       <div className="relative mb-4 max-w-lg">
         <IconSearch className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
         <input

@@ -176,12 +176,12 @@ export function SalesHistory() {
   const canLoadMore = !!sales && sales.length >= limit;
 
   return (
-    <div className="mx-auto max-w-6xl px-8 py-10">
+    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-8 sm:py-10">
       <header className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-2">
           <IconHistory className="h-6 w-6 text-primary" />
           <div>
-            <h1 className="font-display text-3xl font-bold text-ink">Historial de ventas</h1>
+            <h1 className="font-display text-2xl font-bold sm:text-3xl text-ink">Historial de ventas</h1>
             <p className="text-sm text-muted">Fichas, facturas, proformas y remisiones del punto de venta</p>
           </div>
         </div>
@@ -610,9 +610,9 @@ function SaleDetailModal({
           </button>
         </div>
 
-        <div className="overflow-y-auto p-6">
+        <div className="overflow-y-auto p-4 sm:p-6">
           {/* Cliente + cajero */}
-          <div className="mb-5 grid grid-cols-2 gap-3">
+          <div className="mb-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="rounded-xl border border-hairline bg-canvas/50 p-3">
               <p className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-muted">Cliente</p>
               {tx.customer ? (

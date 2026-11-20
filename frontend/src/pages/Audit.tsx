@@ -60,11 +60,11 @@ export function AuditPage() {
   const actions = useMemo(() => Object.keys(ACTION_STYLES), []);
 
   return (
-    <div className="mx-auto max-w-5xl px-8 py-10">
+    <div className="mx-auto max-w-5xl px-4 py-6 sm:px-8 sm:py-10">
       <header className="mb-6 flex items-center gap-2">
         <IconShield className="h-6 w-6 text-primary" />
         <div>
-          <h1 className="font-display text-3xl font-bold text-ink">Auditoria</h1>
+          <h1 className="font-display text-2xl font-bold sm:text-3xl text-ink">Auditoria</h1>
           <p className="text-sm text-muted">Bitacora de acciones del sistema: quien hizo que y cuando</p>
         </div>
       </header>
@@ -115,7 +115,7 @@ export function AuditPage() {
         />
       </div>
 
-      <div className="rounded-xl border border-hairline bg-surface p-6">
+      <div className="rounded-xl border border-hairline bg-surface p-4 sm:p-6">
         {isLoading ? (
           <p className="text-sm text-muted">Cargando bitacora...</p>
         ) : !entries || entries.length === 0 ? (
