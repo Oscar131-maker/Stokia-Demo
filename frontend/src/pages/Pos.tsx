@@ -345,10 +345,11 @@ export function Pos() {
                     <button
                       onClick={() => handleAddProduct(product)}
                       disabled={outOfStock === true}
-                      className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-white transition-colors hover:bg-primary-dark disabled:cursor-not-allowed disabled:opacity-40"
+                      className="flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-primary px-3 text-xs font-semibold text-white transition-colors hover:bg-primary-dark disabled:cursor-not-allowed disabled:opacity-40"
                       title="Agregar a la venta"
                     >
                       <IconCart className="h-4 w-4" />
+                      Agregar
                     </button>
                   </div>
                 </div>
