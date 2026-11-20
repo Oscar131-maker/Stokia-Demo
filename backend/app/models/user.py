@@ -53,7 +53,11 @@ class User(Base, TimestampMixin):
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
 
     role_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("roles.id"), nullable=False)
-    role: Mapped["Role"] = relationship(back_populates="users")
+    # lazy="selectin": UserRead siempre serializa `role`. Sin carga eager, cualquier
+    # endpoint que devuelva usuarios anidados (historial de caja/ventas, auditoria,
+    # kardex, price-history) dispararia un lazy-load fuera del contexto async
+    # (MissingGreenlet -> 500). selectin lo resuelve en lote, sin lazy-load.
+    role: Mapped["Role"] = relationship(back_populates="users", lazy="selectin")
 
     def __repr__(self) -> str:
         return f"<User {self.username} ({self.role.name if self.role else '?'})>"
