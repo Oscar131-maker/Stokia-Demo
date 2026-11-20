@@ -7,6 +7,7 @@ import {
   searchProducts,
   listWarehouses,
   listCustomers,
+  listCategories,
 } from "../api/catalog";
 import { registerSale, type PaymentInput } from "../api/sales";
 import { getWarehouseInventory } from "../api/inventory";
@@ -14,7 +15,20 @@ import { getErrorMessage } from "../api/client";
 import { useCartStore } from "../store/cart";
 import { SkuTag } from "../components/SkuTag";
 import { formatMoney, formatQuantity } from "../lib/format";
-import { IconCart } from "../components/icons";
+import {
+  IconBarcode,
+  IconBox,
+  IconCart,
+  IconCash,
+  IconCreditCard,
+  IconMinus,
+  IconPlus,
+  IconReceipt,
+  IconSearch,
+  IconSwitch,
+  IconTrash,
+  IconUser,
+} from "../components/icons";
 import type { PaymentMethod, Product, SalesDocumentType } from "../types";
 
 const DOCUMENT_LABELS: Record<SalesDocumentType, string> = {
@@ -29,10 +43,17 @@ const PAYMENT_LABELS: Record<PaymentMethod, string> = {
   tarjeta: "Tarjeta",
 };
 
+const PAYMENT_ICONS: Record<PaymentMethod, typeof IconCash> = {
+  efectivo: IconCash,
+  tarjeta: IconCreditCard,
+  transferencia: IconSwitch,
+};
+
 export function Pos() {
   const [query, setQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
   const [documentType, setDocumentType] = useState<SalesDocumentType>("venta");
+  const [categoryFilter, setCategoryFilter] = useState("");
   const [payments, setPayments] = useState<PaymentInput[]>([{ method: "efectivo", amount: 0 }]);
   const [submitting, setSubmitting] = useState(false);
 
@@ -47,6 +68,7 @@ export function Pos() {
 
   const { data: warehouses } = useQuery({ queryKey: ["warehouses"], queryFn: listWarehouses });
   const { data: customers } = useQuery({ queryKey: ["customers"], queryFn: () => listCustomers() });
+  const { data: categories } = useQuery({ queryKey: ["categories"], queryFn: listCategories });
   const { data: results, isFetching } = useQuery({
     queryKey: ["product-search", debouncedQuery],
     queryFn: () => searchProducts(debouncedQuery),
@@ -59,6 +81,12 @@ export function Pos() {
     queryFn: () => getWarehouseInventory(warehouseId!),
     enabled: !!warehouseId,
   });
+  // Filtro por chips de categoria (estilo mockup POS).
+  const visibleResults = useMemo(
+    () => results?.filter((p) => !categoryFilter || p.category === categoryFilter),
+    [results, categoryFilter],
+  );
+
   const stockMap = useMemo(
     () => new Map((warehouseStock ?? []).map((i) => [i.product_id, i.quantity])),
     [warehouseStock],
@@ -142,7 +170,8 @@ export function Pos() {
     setPayments((prev) => prev.map((p, i) => (i === idx ? { ...p, ...patch } : p)));
   }
 
-  async function handleCheckout() {
+  async function handleCheckout(docType?: SalesDocumentType) {
+    const doc = docType ?? documentType;
     if (!warehouseId) {
       toast.error("Selecciona una bodega de origen");
       return;
@@ -153,7 +182,7 @@ export function Pos() {
     }
 
     let salePayments = payments;
-    if (documentType === "venta") {
+    if (doc === "venta") {
       if (remaining > 0.009) {
         toast.error(`Faltan ${formatMoney(remaining)} para completar el pago`);
         return;
@@ -170,14 +199,14 @@ export function Pos() {
     setSubmitting(true);
     try {
       const transaction = await registerSale({
-        documentType,
+        documentType: doc,
         warehouseId,
         customerId,
         lines,
-        payments: documentType === "venta" ? salePayments : [],
+        payments: doc === "venta" ? salePayments : [],
       });
       const changeMsg = change > 0.009 ? ` (cambio ${formatMoney(change)})` : "";
-      toast.success(`${DOCUMENT_LABELS[documentType]} registrada: ${formatMoney(transaction.total)}${changeMsg}`);
+      toast.success(`${DOCUMENT_LABELS[doc]} registrada: ${formatMoney(transaction.total)}${changeMsg}`);
       clear();
       setPayments([{ method: "efectivo", amount: 0 }]);
     } catch (error) {
@@ -188,17 +217,39 @@ export function Pos() {
   }
 
   return (
-    <div className="grid h-screen grid-cols-1 lg:grid-cols-[1fr_400px]">
-      {/* Columna de busqueda */}
+    <div className="grid h-[calc(100vh-4rem)] grid-cols-1 lg:grid-cols-[1fr_400px]">
+      {/* Columna izquierda: catalogo */}
       <div className="flex flex-col overflow-hidden border-r border-hairline">
-        <div className="flex flex-wrap items-center gap-3 border-b border-hairline bg-surface px-6 py-4">
+        <div className="px-6 pb-3 pt-6">
+          <h1 className="flex items-center gap-2 font-display text-2xl font-bold text-ink">
+            <IconCart className="h-6 w-6 text-primary" /> Punto de Venta
+          </h1>
+          <p className="mt-0.5 text-sm text-muted">Realiza tus ventas de forma rápida y sencilla</p>
+        </div>
+
+        {/* Buscador + bodega + tipo de documento */}
+        <div className="flex flex-wrap items-center gap-3 px-6 pb-3">
+          <div className="relative min-w-[260px] flex-1">
+            <IconSearch className="pointer-events-none absolute left-3.5 top-1/2 h-4.5 w-4.5 -translate-y-1/2 text-muted" />
+            <input
+              autoFocus
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Buscar producto por nombre, código o referencia..."
+              className="input py-3 pl-10 pr-12"
+            />
+            <span className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md bg-primary-soft p-1.5" title="Lector de código">
+              <IconBarcode className="h-4.5 w-4.5 text-primary" />
+            </span>
+          </div>
           <select
             value={warehouseId ?? ""}
             onChange={(e) => setWarehouse(e.target.value)}
-            className="rounded-md border-2 border-hairline bg-canvas px-3 py-2 text-sm font-medium text-ink outline-none focus:border-accent"
+            className="rounded-lg border border-hairline bg-surface px-3 py-3 text-sm font-medium text-ink outline-none focus:border-primary"
+            title="Bodega de origen"
           >
             <option value="" disabled>
-              Bodega de origen
+              Bodega
             </option>
             {warehouses?.map((w) => (
               <option key={w.id} value={w.id}>
@@ -206,27 +257,117 @@ export function Pos() {
               </option>
             ))}
           </select>
-
-          <div className="flex overflow-hidden rounded-md border-2 border-hairline">
+          <div className="flex overflow-hidden rounded-lg border border-hairline">
             {(Object.keys(DOCUMENT_LABELS) as SalesDocumentType[]).map((type) => (
               <button
                 key={type}
                 onClick={() => setDocumentType(type)}
-                className={`px-3 py-2 text-xs font-semibold uppercase tracking-wide transition-colors ${
-                  documentType === type ? "bg-steel text-white" : "bg-surface text-muted hover:bg-canvas"
+                className={`px-3.5 py-2.5 text-xs font-semibold transition-colors ${
+                  documentType === type ? "bg-primary text-white" : "bg-surface text-muted hover:bg-canvas"
                 }`}
               >
                 {DOCUMENT_LABELS[type]}
               </button>
             ))}
           </div>
+        </div>
 
+        {/* Chips de categoria */}
+        <div className="flex flex-wrap items-center gap-2 px-6 pb-4">
+          <button
+            onClick={() => setCategoryFilter("")}
+            className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+              categoryFilter === ""
+                ? "bg-primary text-white"
+                : "border border-hairline bg-surface text-body hover:border-primary/40"
+            }`}
+          >
+            Todos
+          </button>
+          {categories?.map((c) => (
+            <button
+              key={c.id}
+              onClick={() => setCategoryFilter(categoryFilter === c.name ? "" : c.name)}
+              className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                categoryFilter === c.name
+                  ? "bg-primary text-white"
+                  : "border border-hairline bg-surface text-body hover:border-primary/40"
+              }`}
+            >
+              {c.name}
+            </button>
+          ))}
+        </div>
+
+        {/* Grid de productos */}
+        <div className="flex-1 overflow-y-auto px-6 pb-6">
+          {isFetching && <p className="text-sm text-muted">Buscando...</p>}
+          {!isFetching && visibleResults?.length === 0 && debouncedQuery && (
+            <p className="text-sm text-muted">Sin resultados para "{debouncedQuery}"</p>
+          )}
+          {!isFetching && (!visibleResults || visibleResults.length === 0) && !debouncedQuery && (
+            <div className="flex h-40 flex-col items-center justify-center gap-2 text-muted">
+              <IconSearch className="h-8 w-8" />
+              <p className="text-sm">Escribe para buscar productos del catálogo</p>
+            </div>
+          )}
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+            {visibleResults?.map((product) => {
+              const stockQty = stockMap.get(product.id);
+              const outOfStock = stockQty != null && Number(stockQty) <= 0;
+              return (
+                <div
+                  key={product.id}
+                  className="group flex flex-col rounded-xl border border-hairline bg-surface p-3 transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md"
+                >
+                  <div className="mb-3 flex h-24 items-center justify-center rounded-lg bg-primary-soft/60">
+                    <IconBox className="h-9 w-9 text-primary/40 transition-colors group-hover:text-primary/70" />
+                  </div>
+                  <SkuTag>{product.code}</SkuTag>
+                  <p className="mt-1.5 line-clamp-2 min-h-10 text-sm font-medium leading-snug text-ink">
+                    {product.name}
+                  </p>
+                  <p
+                    className={`mt-0.5 text-[11px] font-medium ${
+                      stockQty == null || outOfStock ? "text-danger" : "text-muted"
+                    }`}
+                  >
+                    {stockQty == null
+                      ? "Sin existencias en bodega"
+                      : outOfStock
+                        ? "Agotado"
+                        : `Stock: ${formatQuantity(stockQty)} und`}
+                  </p>
+                  <div className="mt-2 flex items-center justify-between gap-2">
+                    <span className="rounded-md bg-accent px-2 py-1 font-mono text-sm font-bold text-primary">
+                      {formatMoney(product.base_cost)}
+                    </span>
+                    <button
+                      onClick={() => handleAddProduct(product)}
+                      disabled={outOfStock === true}
+                      className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-white transition-colors hover:bg-primary-dark disabled:cursor-not-allowed disabled:opacity-40"
+                      title="Agregar a la venta"
+                    >
+                      <IconCart className="h-4 w-4" />
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      {/* Columna derecha: detalle de venta */}
+      <div className="flex flex-col overflow-hidden bg-surface">
+        <div className="flex items-center gap-2 border-b border-hairline px-5 pb-3 pt-5">
+          <IconUser className="h-4.5 w-4.5 text-primary" />
           <select
             value={customerId ?? ""}
             onChange={(e) => setCustomer(e.target.value || null)}
-            className="ml-auto rounded-md border-2 border-hairline bg-canvas px-3 py-2 text-sm text-ink outline-none focus:border-accent"
+            className="flex-1 rounded-lg border border-hairline bg-surface px-3 py-2 text-sm text-ink outline-none focus:border-primary"
           >
-            <option value="">Cliente ocasional</option>
+            <option value="">Cliente Final</option>
             {customers?.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.business_name}
@@ -235,174 +376,211 @@ export function Pos() {
           </select>
         </div>
 
-        <div className="px-6 py-4">
-          <input
-            autoFocus
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Buscar por codigo o nombre..."
-            className="w-full rounded-lg border-2 border-hairline bg-surface px-4 py-3.5 font-mono text-base text-ink outline-none focus:border-accent"
-          />
-        </div>
-
-        <div className="flex-1 overflow-y-auto px-6 pb-6">
-          {isFetching && <p className="text-sm text-muted">Buscando...</p>}
-          {!isFetching && results?.length === 0 && debouncedQuery && (
-            <p className="text-sm text-muted">Sin resultados para "{debouncedQuery}"</p>
+        <div className="flex items-center justify-between px-5 pb-2 pt-4">
+          <h2 className="flex items-center gap-2 font-display text-base font-semibold text-ink">
+            <IconCart className="h-4.5 w-4.5 text-primary" />
+            Detalle de Venta <span className="text-muted">({lines.length})</span>
+          </h2>
+          {lines.length > 0 && (
+            <button
+              onClick={clear}
+              className="flex items-center gap-1 text-xs font-semibold text-danger hover:underline"
+            >
+              <IconTrash className="h-3.5 w-3.5" /> Vaciar
+            </button>
           )}
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
-            {results?.map((product) => {
-              const stockQty = stockMap.get(product.id);
-              const outOfStock = stockQty != null && Number(stockQty) <= 0;
-              return (
-                <button
-                  key={product.id}
-                  onClick={() => handleAddProduct(product)}
-                  className="flex flex-col items-start gap-2 rounded-lg border-2 border-hairline bg-surface p-4 text-left transition-all hover:-translate-y-0.5 hover:border-accent hover:shadow-[3px_3px_0_0_rgba(232,89,12,0.25)]"
-                >
-                  <SkuTag>{product.code}</SkuTag>
-                  <p className="text-sm font-medium leading-snug text-ink">{product.name}</p>
-                  <div className="mt-auto flex w-full items-center justify-between gap-2">
-                    <p className="font-mono text-sm font-semibold text-accent">{formatMoney(product.base_cost)}</p>
-                    {warehouseId && (
-                      <span
-                        className={`text-[10px] font-bold uppercase ${
-                          stockQty == null || outOfStock ? "text-danger" : "text-success"
-                        }`}
-                      >
-                        {stockQty == null
-                          ? "Sin stock"
-                          : outOfStock
-                            ? "Agotado"
-                            : `${formatQuantity(stockQty)} disp.`}
-                      </span>
-                    )}
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      </div>
-
-      {/* Columna del carrito */}
-      <div className="flex flex-col overflow-hidden bg-surface">
-        <div className="flex items-center gap-2 border-b border-hairline px-6 py-4">
-          <IconCart className="h-5 w-5 text-accent" />
-          <h2 className="font-display text-lg font-semibold text-ink">Carrito</h2>
-          <span className="ml-auto text-xs text-muted">{lines.length} items</span>
         </div>
 
-        <div className="flex-1 overflow-y-auto px-6 py-4">
+        <div className="flex-1 overflow-y-auto px-5">
           {lines.length === 0 ? (
-            <p className="text-sm text-muted">Busca y agrega productos para iniciar la venta.</p>
+            <div className="flex h-40 flex-col items-center justify-center gap-2 text-muted">
+              <IconCart className="h-8 w-8" />
+              <p className="text-sm">Agrega productos para iniciar la venta</p>
+            </div>
           ) : (
-            <ul className="flex flex-col gap-4">
-              {lines.map((line) => (
-                <li key={line.product.id} className="border-b border-hairline pb-4 last:border-0">
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <p className="text-sm font-medium text-ink">{line.product.name}</p>
-                      <SkuTag>{line.product.code}</SkuTag>
+            <>
+              <div className="grid grid-cols-[1fr_auto_auto_auto_24px] gap-x-2 border-b border-hairline pb-2 text-[10px] font-semibold uppercase tracking-wide text-muted">
+                <span>Producto</span>
+                <span className="w-24 text-center">Cant.</span>
+                <span className="w-20 text-right">P. Unitario</span>
+                <span className="w-20 text-right">Subtotal</span>
+                <span />
+              </div>
+              <ul className="flex flex-col">
+                {lines.map((line) => (
+                  <li
+                    key={line.product.id}
+                    className="grid grid-cols-[1fr_auto_auto_auto_24px] items-center gap-x-2 border-b border-hairline/70 py-3 last:border-0"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate text-[13px] font-medium leading-tight text-ink">
+                        {line.product.name}
+                      </p>
+                      {line.priceSource === "special" && (
+                        <span className="mt-0.5 inline-block rounded-full bg-accent-soft px-1.5 py-0.5 text-[9px] font-bold uppercase text-warning">
+                          Precio especial
+                        </span>
+                      )}
+                      {line.discount > 0 && (
+                        <span className="mt-0.5 inline-block rounded-full bg-success-soft px-1.5 py-0.5 text-[9px] font-bold uppercase text-success">
+                          Desc. {formatMoney(line.discount)}
+                        </span>
+                      )}
                     </div>
-                    <button
-                      onClick={() => removeLine(line.product.id)}
-                      className="text-xs font-semibold text-danger hover:underline"
-                    >
-                      Quitar
-                    </button>
-                  </div>
-                  {line.priceSource === "special" && (
-                    <span className="mt-1 inline-block rounded-full bg-accent-soft px-2 py-0.5 text-[10px] font-bold uppercase text-accent">
-                      Precio especial
-                    </span>
-                  )}
-                  <div className="mt-2 flex items-center gap-2">
-                    <input
-                      type="number"
-                      min={0.0001}
-                      step="1"
-                      value={line.quantity}
-                      onChange={(e) => updateLine(line.product.id, { quantity: Number(e.target.value) })}
-                      className="w-16 rounded-md border-2 border-hairline bg-canvas px-2 py-1.5 text-center font-mono text-sm outline-none focus:border-accent"
-                    />
-                    <span className="text-xs text-muted">x</span>
+                    <div className="flex w-24 items-center justify-center gap-1">
+                      <button
+                        onClick={() =>
+                          updateLine(line.product.id, { quantity: Math.max(0.0001, line.quantity - 1) })
+                        }
+                        className="flex h-6 w-6 items-center justify-center rounded-md border border-hairline text-muted transition-colors hover:bg-primary hover:text-white"
+                      >
+                        <IconMinus className="h-3 w-3" />
+                      </button>
+                      <input
+                        type="number"
+                        min={0.0001}
+                        step="1"
+                        value={line.quantity}
+                        onChange={(e) => updateLine(line.product.id, { quantity: Number(e.target.value) })}
+                        className="w-10 bg-transparent text-center font-mono text-sm font-semibold text-ink outline-none"
+                      />
+                      <button
+                        onClick={() => updateLine(line.product.id, { quantity: line.quantity + 1 })}
+                        className="flex h-6 w-6 items-center justify-center rounded-md border border-hairline text-muted transition-colors hover:bg-primary hover:text-white"
+                      >
+                        <IconPlus className="h-3 w-3" />
+                      </button>
+                    </div>
                     <input
                       type="number"
                       min={0}
                       step="0.01"
                       value={line.unitPrice}
                       onChange={(e) => updateLine(line.product.id, { unitPrice: Number(e.target.value) })}
-                      className="w-24 rounded-md border-2 border-hairline bg-canvas px-2 py-1.5 text-center font-mono text-sm outline-none focus:border-accent"
+                      className="w-20 rounded-md border border-transparent bg-transparent px-1 py-0.5 text-right font-mono text-xs text-body outline-none transition-colors hover:border-hairline focus:border-primary"
+                      title="Precio unitario (editable)"
                     />
-                    <label className="ml-auto flex items-center gap-1" title="Descuento de linea">
-                      <span className="text-[10px] font-bold uppercase text-muted">Desc.</span>
-                      <input
-                        type="number"
-                        min={0}
-                        step="0.01"
-                        value={line.discount}
-                        onChange={(e) => updateLine(line.product.id, { discount: Number(e.target.value) })}
-                        className="w-20 rounded-md border-2 border-hairline bg-canvas px-2 py-1.5 text-right font-mono text-sm outline-none focus:border-accent"
-                      />
-                    </label>
-                    <span className="font-mono text-sm font-semibold text-ink">
+                    <span className="w-20 text-right font-mono text-[13px] font-semibold text-ink">
                       {formatMoney(line.quantity * line.unitPrice - line.discount)}
                     </span>
-                  </div>
-                </li>
-              ))}
-            </ul>
+                    <button
+                      onClick={() => removeLine(line.product.id)}
+                      className="flex h-6 w-6 items-center justify-center rounded-md text-danger/70 transition-colors hover:bg-danger-soft hover:text-danger"
+                      title="Quitar"
+                    >
+                      <IconTrash className="h-3.5 w-3.5" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </>
           )}
         </div>
 
-        <div className="border-t border-hairline px-6 py-4">
-          <div className="mb-4 flex items-center justify-between">
-            <span className="font-display text-base font-semibold text-ink">Total</span>
-            <span className="font-mono text-2xl font-bold text-ink">{formatMoney(total)}</span>
+        <div className="border-t border-hairline px-5 py-4">
+          {/* Descuento por linea (compacto, opcional) */}
+          {lines.length > 0 && (
+            <details className="mb-3">
+              <summary className="cursor-pointer text-xs font-semibold text-primary hover:underline">
+                Descuentos por línea
+              </summary>
+              <ul className="mt-2 flex flex-col gap-1.5">
+                {lines.map((line) => (
+                  <li key={line.product.id} className="flex items-center justify-between gap-2 text-xs">
+                    <span className="truncate text-muted">{line.product.name}</span>
+                    <input
+                      type="number"
+                      min={0}
+                      step="0.01"
+                      value={line.discount}
+                      onChange={(e) => updateLine(line.product.id, { discount: Number(e.target.value) })}
+                      className="w-20 rounded-md border border-hairline px-2 py-1 text-right font-mono outline-none focus:border-primary"
+                    />
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
+
+          <div className="mb-1 flex items-center justify-between text-sm">
+            <span className="text-muted">Subtotal:</span>
+            <span className="font-mono font-semibold text-ink">{formatMoney(subtotal)}</span>
+          </div>
+          <div className="mb-4 flex items-center justify-between rounded-lg bg-accent px-4 py-3">
+            <span className="font-display text-sm font-bold text-primary">Total a Pagar:</span>
+            <span className="font-display text-xl font-bold text-primary">{formatMoney(total)}</span>
           </div>
 
           {documentType === "venta" && (
-            <div className="mb-4 flex flex-col gap-2">
-              <span className="text-xs font-semibold uppercase tracking-wide text-muted">Pago mixto</span>
+            <div className="mb-4">
+              <span className="mb-2 block text-xs font-semibold text-body">Método de Pago</span>
+              <div className="grid grid-cols-3 gap-2">
+                {(Object.keys(PAYMENT_LABELS) as PaymentMethod[]).map((m) => {
+                  const PayIcon = PAYMENT_ICONS[m];
+                  const active = payments[0]?.method === m && payments.length === 1;
+                  return (
+                    <button
+                      key={m}
+                      onClick={() => setPayments([{ method: m, amount: payments[0]?.amount ?? 0 }])}
+                      className={`flex flex-col items-center gap-1 rounded-lg border py-2.5 text-xs font-semibold transition-colors ${
+                        active
+                          ? "border-primary bg-primary-soft text-primary"
+                          : "border-hairline bg-surface text-muted hover:border-primary/40 hover:text-ink"
+                      }`}
+                    >
+                      <PayIcon className="h-4.5 w-4.5" />
+                      {PAYMENT_LABELS[m]}
+                    </button>
+                  );
+                })}
+              </div>
+
               {payments.map((p, idx) => (
-                <div key={idx} className="flex items-center gap-2">
-                  <select
-                    value={p.method}
-                    onChange={(e) => updatePayment(idx, { method: e.target.value as PaymentMethod })}
-                    className="rounded-md border-2 border-hairline bg-canvas px-2 py-1.5 text-xs outline-none focus:border-accent"
-                  >
-                    {(Object.keys(PAYMENT_LABELS) as PaymentMethod[]).map((m) => (
-                      <option key={m} value={m}>
-                        {PAYMENT_LABELS[m]}
-                      </option>
-                    ))}
-                  </select>
+                <div key={idx} className="mt-2 flex items-center gap-2">
+                  <span className="w-24 text-xs font-medium text-muted">{PAYMENT_LABELS[p.method]}</span>
                   <input
                     type="number"
                     min={0}
                     step="0.01"
                     value={p.amount}
                     onChange={(e) => updatePayment(idx, { amount: Number(e.target.value) })}
-                    className="flex-1 rounded-md border-2 border-hairline bg-canvas px-2 py-1.5 text-right font-mono text-sm outline-none focus:border-accent"
+                    className="flex-1 rounded-lg border border-hairline px-3 py-2 text-right font-mono text-sm outline-none focus:border-primary"
+                    placeholder="0.00"
                   />
+                  {payments.length > 1 && (
+                    <select
+                      value={p.method}
+                      onChange={(e) => updatePayment(idx, { method: e.target.value as PaymentMethod })}
+                      className="rounded-lg border border-hairline px-1.5 py-2 text-xs outline-none focus:border-primary"
+                    >
+                      {(Object.keys(PAYMENT_LABELS) as PaymentMethod[]).map((m) => (
+                        <option key={m} value={m}>
+                          {PAYMENT_LABELS[m]}
+                        </option>
+                      ))}
+                    </select>
+                  )}
                   {payments.length > 1 && (
                     <button
                       onClick={() => setPayments((prev) => prev.filter((_, i) => i !== idx))}
-                      className="text-xs text-danger"
+                      className="flex h-7 w-7 items-center justify-center rounded-md text-danger hover:bg-danger-soft"
                     >
-                      x
+                      <IconTrash className="h-3.5 w-3.5" />
                     </button>
                   )}
                 </div>
               ))}
               <button
-                onClick={() => setPayments((prev) => [...prev, { method: "efectivo", amount: 0 }])}
-                className="self-start text-xs font-semibold text-accent hover:underline"
+                onClick={() => setPayments((prev) => [...prev, { method: "tarjeta", amount: 0 }])}
+                className="mt-2 text-xs font-semibold text-primary hover:underline"
               >
-                + agregar otro metodo de pago
+                + Agregar otro método (pago mixto)
               </button>
-              <div className={`text-right text-xs font-semibold ${remaining > 0.009 ? "text-danger" : remaining < -0.009 ? "text-accent" : "text-success"}`}>
+              <div
+                className={`mt-1 text-right text-xs font-semibold ${
+                  remaining > 0.009 ? "text-danger" : remaining < -0.009 ? "text-warning" : "text-success"
+                }`}
+              >
                 {remaining > 0.009
                   ? `Falta ${formatMoney(remaining)}`
                   : remaining < -0.009
@@ -412,13 +590,20 @@ export function Pos() {
             </div>
           )}
 
-          <button
-            onClick={handleCheckout}
-            disabled={submitting}
-            className="w-full rounded-md bg-accent py-3 text-sm font-bold uppercase tracking-wide text-white transition-colors hover:bg-accent-active disabled:opacity-60"
-          >
-            {submitting ? "Procesando..." : `Confirmar ${DOCUMENT_LABELS[documentType]}`}
-          </button>
+          <div className="grid grid-cols-[1fr_auto] gap-2">
+            {documentType !== "proforma" && (
+              <button onClick={() => handleCheckout("proforma")} disabled={submitting} className="btn-ghost">
+                <IconReceipt className="h-4 w-4" /> Generar Cotización
+              </button>
+            )}
+            <button
+              onClick={() => handleCheckout()}
+              disabled={submitting}
+              className={`btn-brand px-6 font-bold ${documentType === "proforma" ? "col-span-2" : ""}`}
+            >
+              {submitting ? "Procesando..." : `Cobrar ${DOCUMENT_LABELS[documentType]}`}
+            </button>
+          </div>
         </div>
       </div>
     </div>

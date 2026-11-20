@@ -51,7 +51,7 @@ export function PurchasesPage() {
   return (
     <div className="mx-auto max-w-6xl px-8 py-10">
       <header className="mb-6 flex items-center gap-2">
-        <IconTruck className="h-6 w-6 text-accent" />
+        <IconTruck className="h-6 w-6 text-primary" />
         <div>
           <h1 className="font-display text-3xl font-bold text-ink">Compras</h1>
           <p className="text-sm text-muted">Recepcion de mercaderia, historial y comparativo de costos</p>
@@ -70,7 +70,7 @@ export function PurchasesPage() {
             key={t.key}
             onClick={() => setTab(t.key)}
             className={`border-b-2 px-3 py-2.5 text-sm font-semibold transition-colors ${
-              tab === t.key ? "border-accent text-accent" : "border-transparent text-muted hover:text-ink"
+              tab === t.key ? "border-primary text-primary" : "border-transparent text-muted hover:text-ink"
             }`}
           >
             {t.label}
@@ -80,11 +80,11 @@ export function PurchasesPage() {
 
       {tab === "historial" && (
         <>
-          <div className="mb-4 flex flex-wrap items-end gap-3 rounded-lg border-2 border-hairline bg-surface p-4">
+          <div className="mb-4 flex flex-wrap items-end gap-3 rounded-xl border border-hairline bg-surface p-4">
             <select
               value={supplierId}
               onChange={(e) => setSupplierId(e.target.value)}
-              className="rounded-md border-2 border-hairline bg-canvas px-3 py-2 text-sm outline-none focus:border-accent"
+              className="rounded-md border border-hairline bg-canvas px-3 py-2 text-sm outline-none focus:border-primary"
             >
               <option value="">Todos los proveedores</option>
               {suppliers?.map((s) => (
@@ -94,7 +94,7 @@ export function PurchasesPage() {
             <select
               value={warehouseId}
               onChange={(e) => setWarehouseId(e.target.value)}
-              className="rounded-md border-2 border-hairline bg-canvas px-3 py-2 text-sm outline-none focus:border-accent"
+              className="rounded-md border border-hairline bg-canvas px-3 py-2 text-sm outline-none focus:border-primary"
             >
               <option value="">Todas las bodegas</option>
               {warehouses?.map((w) => (
@@ -105,18 +105,18 @@ export function PurchasesPage() {
               type="date"
               value={dateFrom}
               onChange={(e) => setDateFrom(e.target.value)}
-              className="rounded-md border-2 border-hairline bg-canvas px-2 py-1.5 text-sm outline-none focus:border-accent"
+              className="rounded-md border border-hairline bg-canvas px-2 py-1.5 text-sm outline-none focus:border-primary"
             />
             <span className="text-xs text-muted">a</span>
             <input
               type="date"
               value={dateTo}
               onChange={(e) => setDateTo(e.target.value)}
-              className="rounded-md border-2 border-hairline bg-canvas px-2 py-1.5 text-sm outline-none focus:border-accent"
+              className="rounded-md border border-hairline bg-canvas px-2 py-1.5 text-sm outline-none focus:border-primary"
             />
           </div>
 
-          <div className="overflow-hidden rounded-lg border-2 border-hairline bg-surface">
+          <div className="overflow-hidden rounded-xl border border-hairline bg-surface">
             {isLoading ? (
               <p className="p-6 text-sm text-muted">Cargando compras...</p>
             ) : !purchases || purchases.length === 0 ? (
@@ -151,7 +151,7 @@ export function PurchasesPage() {
                       <td className="px-4 py-3 text-muted">{tx.user?.full_name ?? "-"}</td>
                       <td className="px-4 py-3 text-right text-body">{tx.items.length}</td>
                       <td className="px-4 py-3 text-right font-display font-bold text-ink">{formatMoney(tx.total)}</td>
-                      <td className="px-4 py-3 text-right text-xs font-semibold text-accent">Ver</td>
+                      <td className="px-4 py-3 text-right text-xs font-semibold text-primary">Ver</td>
                     </tr>
                   ))}
                 </tbody>
@@ -239,7 +239,7 @@ function NewPurchaseForm({
 
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_360px]">
-      <div className="rounded-lg border-2 border-hairline bg-surface p-6">
+      <div className="rounded-xl border border-hairline bg-surface p-6">
         <h2 className="mb-4 font-display text-base font-semibold text-ink">Productos a recibir</h2>
 
         <div className="relative mb-4">
@@ -248,10 +248,10 @@ function NewPurchaseForm({
             value={productSearch}
             onChange={(e) => setProductSearch(e.target.value)}
             placeholder="Buscar producto por codigo o nombre..."
-            className="w-full rounded-md border-2 border-hairline bg-canvas py-2 pl-9 pr-3 text-sm outline-none focus:border-accent"
+            className="w-full rounded-md border border-hairline bg-canvas py-2 pl-9 pr-3 text-sm outline-none focus:border-primary"
           />
           {productSearch.length >= 2 && searchResults && (
-            <div className="absolute z-20 mt-1 w-full overflow-hidden rounded-md border-2 border-hairline bg-surface shadow-lg">
+            <div className="absolute z-20 mt-1 w-full overflow-hidden rounded-md border border-hairline bg-surface shadow-lg">
               {searchResults.length === 0 ? (
                 <p className="px-3 py-2 text-xs text-muted">Sin resultados</p>
               ) : (
@@ -265,7 +265,7 @@ function NewPurchaseForm({
                       <SkuTag>{p.code}</SkuTag>
                       <span className="text-ink">{p.name}</span>
                     </span>
-                    <IconPlus className="h-4 w-4 text-accent" />
+                    <IconPlus className="h-4 w-4 text-primary" />
                   </button>
                 ))
               )}
@@ -274,7 +274,7 @@ function NewPurchaseForm({
         </div>
 
         {lines.length === 0 ? (
-          <p className="rounded-md border-2 border-dashed border-hairline py-10 text-center text-sm text-muted">
+          <p className="rounded-md border border-dashed border-hairline py-10 text-center text-sm text-muted">
             Agrega productos a la recepcion
           </p>
         ) : (
@@ -304,7 +304,7 @@ function NewPurchaseForm({
                       step="0.01"
                       value={l.quantity}
                       onChange={(e) => updateLine(l.key, "quantity", e.target.value)}
-                      className="w-24 rounded-md border-2 border-hairline bg-canvas px-2 py-1 text-right font-mono text-sm outline-none focus:border-accent"
+                      className="w-24 rounded-md border border-hairline bg-canvas px-2 py-1 text-right font-mono text-sm outline-none focus:border-primary"
                     />
                   </td>
                   <td className="py-2 text-right">
@@ -314,7 +314,7 @@ function NewPurchaseForm({
                       step="0.01"
                       value={l.unit_cost}
                       onChange={(e) => updateLine(l.key, "unit_cost", e.target.value)}
-                      className="w-28 rounded-md border-2 border-hairline bg-canvas px-2 py-1 text-right font-mono text-sm outline-none focus:border-accent"
+                      className="w-28 rounded-md border border-hairline bg-canvas px-2 py-1 text-right font-mono text-sm outline-none focus:border-primary"
                     />
                   </td>
                   <td className="py-2 text-right font-mono font-semibold text-ink">
@@ -335,7 +335,7 @@ function NewPurchaseForm({
         )}
       </div>
 
-      <div className="h-fit rounded-lg border-2 border-hairline bg-surface p-6">
+      <div className="h-fit rounded-xl border border-hairline bg-surface p-6">
         <h2 className="mb-4 font-display text-base font-semibold text-ink">Datos de la compra</h2>
         <div className="flex flex-col gap-3">
           <label className="flex flex-col gap-1">
@@ -343,7 +343,7 @@ function NewPurchaseForm({
             <select
               value={supplierId}
               onChange={(e) => setSupplierId(e.target.value)}
-              className="rounded-md border-2 border-hairline bg-canvas px-3 py-2 text-sm outline-none focus:border-accent"
+              className="rounded-md border border-hairline bg-canvas px-3 py-2 text-sm outline-none focus:border-primary"
             >
               <option value="">Selecciona...</option>
               {suppliers.map((s) => (
@@ -356,7 +356,7 @@ function NewPurchaseForm({
             <select
               value={warehouseId}
               onChange={(e) => setWarehouseId(e.target.value)}
-              className="rounded-md border-2 border-hairline bg-canvas px-3 py-2 text-sm outline-none focus:border-accent"
+              className="rounded-md border border-hairline bg-canvas px-3 py-2 text-sm outline-none focus:border-primary"
             >
               <option value="">Selecciona...</option>
               {warehouses.map((w) => (
@@ -370,12 +370,12 @@ function NewPurchaseForm({
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Factura del proveedor, referencia..."
-              className="rounded-md border-2 border-hairline bg-canvas px-3 py-2 text-sm outline-none focus:border-accent"
+              className="rounded-md border border-hairline bg-canvas px-3 py-2 text-sm outline-none focus:border-primary"
             />
           </label>
           <div className="flex items-center justify-between border-t-2 border-hairline pt-3">
             <span className="text-sm font-semibold text-muted">Total compra</span>
-            <span className="font-display text-xl font-bold text-accent">{formatMoney(total)}</span>
+            <span className="font-display text-xl font-bold text-primary">{formatMoney(total)}</span>
           </div>
           <p className="text-[11px] leading-relaxed text-muted">
             Al registrar, cada producto incrementa su existencia en la bodega y su costo base se recalcula
@@ -384,7 +384,7 @@ function NewPurchaseForm({
           <button
             onClick={() => mutation.mutate()}
             disabled={mutation.isPending || !supplierId || !warehouseId || lines.length === 0}
-            className="rounded-md bg-accent py-2.5 text-sm font-semibold text-white hover:bg-accent/90 disabled:opacity-50"
+            className="rounded-md bg-accent py-2.5 text-sm font-semibold text-primary hover:bg-accent/90 disabled:opacity-50"
           >
             {mutation.isPending ? "Registrando..." : "Registrar recepcion"}
           </button>
@@ -420,7 +420,7 @@ function CostComparison() {
   }, [rows]);
 
   return (
-    <div className="rounded-lg border-2 border-hairline bg-surface p-6">
+    <div className="rounded-xl border border-hairline bg-surface p-6">
       <div className="relative mb-4 max-w-lg">
         <IconSearch className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
         <input
@@ -430,10 +430,10 @@ function CostComparison() {
             setProduct(null);
           }}
           placeholder="Buscar producto para comparar costos entre proveedores..."
-          className="w-full rounded-md border-2 border-hairline bg-canvas py-2 pl-9 pr-3 text-sm outline-none focus:border-accent"
+          className="w-full rounded-md border border-hairline bg-canvas py-2 pl-9 pr-3 text-sm outline-none focus:border-primary"
         />
         {!product && search.length >= 2 && results && (
-          <div className="absolute z-20 mt-1 w-full overflow-hidden rounded-md border-2 border-hairline bg-surface shadow-lg">
+          <div className="absolute z-20 mt-1 w-full overflow-hidden rounded-md border border-hairline bg-surface shadow-lg">
             {results.length === 0 ? (
               <p className="px-3 py-2 text-xs text-muted">Sin resultados</p>
             ) : (
@@ -522,7 +522,7 @@ function PurchaseDetailModal({ tx, onClose }: { tx: Transaction; onClose: () => 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4" onClick={onClose}>
       <div
-        className="flex max-h-[85vh] w-full max-w-2xl flex-col overflow-hidden rounded-lg border-2 border-hairline bg-surface shadow-xl"
+        className="flex max-h-[85vh] w-full max-w-2xl flex-col overflow-hidden rounded-xl border border-hairline bg-surface shadow-xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between border-b border-hairline bg-canvas/50 p-5">
@@ -569,9 +569,9 @@ function PurchaseDetailModal({ tx, onClose }: { tx: Transaction; onClose: () => 
             </tbody>
           </table>
           <div className="flex justify-end">
-            <div className="flex items-center gap-3 rounded-lg border-2 border-hairline bg-canvas/50 px-4 py-2">
+            <div className="flex items-center gap-3 rounded-xl border border-hairline bg-canvas/50 px-4 py-2">
               <span className="text-sm font-semibold text-muted">Total</span>
-              <span className="font-display text-lg font-bold text-accent">{formatMoney(tx.total)}</span>
+              <span className="font-display text-lg font-bold text-primary">{formatMoney(tx.total)}</span>
             </div>
           </div>
           {tx.notes && <p className="mt-3 text-xs text-muted">Notas: {tx.notes}</p>}

@@ -24,13 +24,13 @@ function ProductStockSummary({ productId, currentWarehouseId }: { productId: str
   if (!data || data.length === 0) return <p className="text-xs text-warning">Sin existencias en ninguna bodega.</p>;
 
   return (
-    <div className="rounded-md border-2 border-hairline bg-canvas p-3">
+    <div className="rounded-md border border-hairline bg-canvas p-3">
       <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">Existencias actuales</p>
       <ul className="space-y-1">
         {data.map((item: ProductInventoryItem) => (
           <li
             key={item.warehouse_id}
-            className={`flex justify-between text-sm ${item.warehouse_id === currentWarehouseId ? "font-semibold text-accent" : "text-ink"}`}
+            className={`flex justify-between text-sm ${item.warehouse_id === currentWarehouseId ? "font-semibold text-primary" : "text-ink"}`}
           >
             <span>{item.warehouse_name}</span>
             <span className="font-mono">{item.quantity}</span>
@@ -153,13 +153,13 @@ export function WarehousesPage() {
     <div className="mx-auto max-w-5xl px-8 py-10">
       <header className="mb-8 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <IconBox className="h-6 w-6 text-accent" />
+          <IconBox className="h-6 w-6 text-primary" />
           <h1 className="font-display text-3xl font-bold text-ink">Bodegas</h1>
         </div>
       </header>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_320px]">
-        <div className="rounded-lg border-2 border-hairline bg-surface p-6">
+        <div className="rounded-xl border border-hairline bg-surface p-6">
           {selected.size > 0 && (
             <button
               onClick={() => deactivateMutation.mutate(Array.from(selected))}
@@ -176,7 +176,7 @@ export function WarehousesPage() {
                     type="checkbox"
                     checked={allSelected}
                     onChange={toggleSelectAll}
-                    className="h-4 w-4 accent-accent"
+                    className="h-4 w-4 accent-primary"
                   />
                 </th>
                 <th className="pb-2">Codigo</th>
@@ -193,17 +193,17 @@ export function WarehousesPage() {
                       type="checkbox"
                       checked={selected.has(w.id)}
                       onChange={() => toggleSelect(w.id)}
-                      className="h-4 w-4 accent-accent"
+                      className="h-4 w-4 accent-primary"
                     />
                   </td>
                   <td className="py-2.5 font-mono text-xs text-muted">{w.code}</td>
                   <td className="py-2.5 font-medium text-ink">{w.name}</td>
                   <td className="py-2.5 text-muted">{w.address ?? "-"}</td>
                   <td className="py-2.5 text-right">
-                    <button onClick={() => openEdit(w)} className="mr-3 text-xs font-semibold text-accent hover:underline">
+                    <button onClick={() => openEdit(w)} className="mr-3 text-xs font-semibold text-primary hover:underline">
                       Editar
                     </button>
-                    <button onClick={() => openAssign(w)} className="text-xs font-semibold text-steel hover:underline">
+                    <button onClick={() => openAssign(w)} className="text-xs font-semibold text-primary hover:underline">
                       Asignar producto
                     </button>
                   </td>
@@ -213,7 +213,7 @@ export function WarehousesPage() {
           </table>
         </div>
 
-        <form onSubmit={handleSubmit} className="h-fit rounded-lg border-2 border-hairline bg-surface p-6">
+        <form onSubmit={handleSubmit} className="h-fit rounded-xl border border-hairline bg-surface p-6">
           <h2 className="mb-4 font-display text-base font-semibold text-ink">
             {editing ? "Editar bodega" : "Nueva bodega"}
           </h2>
@@ -223,23 +223,23 @@ export function WarehousesPage() {
               disabled={!!editing}
               value={form.code}
               onChange={(e) => setForm((f) => ({ ...f, code: e.target.value }))}
-              className="rounded-md border-2 border-hairline bg-canvas px-3 py-2 text-sm outline-none focus:border-accent disabled:bg-hairline/30"
+              className="rounded-md border border-hairline bg-canvas px-3 py-2 text-sm outline-none focus:border-primary disabled:bg-hairline/30"
             />
             <input
               placeholder="Nombre"
               value={form.name}
               onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
-              className="rounded-md border-2 border-hairline bg-canvas px-3 py-2 text-sm outline-none focus:border-accent"
+              className="rounded-md border border-hairline bg-canvas px-3 py-2 text-sm outline-none focus:border-primary"
             />
             <input
               placeholder="Direccion (opcional)"
               value={form.address}
               onChange={(e) => setForm((f) => ({ ...f, address: e.target.value }))}
-              className="rounded-md border-2 border-hairline bg-canvas px-3 py-2 text-sm outline-none focus:border-accent"
+              className="rounded-md border border-hairline bg-canvas px-3 py-2 text-sm outline-none focus:border-primary"
             />
             <button
               disabled={createMutation.isPending || updateMutation.isPending}
-              className="mt-1 rounded-md bg-accent py-2.5 text-sm font-semibold text-white hover:bg-accent-active disabled:opacity-60"
+              className="mt-1 rounded-md bg-accent py-2.5 text-sm font-semibold text-primary hover:bg-accent-active disabled:opacity-60"
             >
               {editing ? "Guardar cambios" : "Crear bodega"}
             </button>
@@ -247,7 +247,7 @@ export function WarehousesPage() {
               <button
                 type="button"
                 onClick={cancelEdit}
-                className="rounded-md border-2 border-hairline py-2.5 text-sm font-semibold text-ink hover:bg-hairline"
+                className="rounded-md border border-hairline py-2.5 text-sm font-semibold text-ink hover:bg-hairline"
               >
                 Cancelar
               </button>
@@ -258,7 +258,7 @@ export function WarehousesPage() {
 
       {assign.open && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4">
-          <div className="flex w-full max-w-md max-h-[85vh] flex-col rounded-lg border-2 border-hairline bg-surface shadow-xl">
+          <div className="flex w-full max-w-md max-h-[85vh] flex-col rounded-xl border border-hairline bg-surface shadow-xl">
             <div className="border-b border-hairline p-4">
               <h2 className="font-display text-xl font-bold text-ink">
                 Asignar producto a {assign.warehouse?.name}
@@ -271,7 +271,7 @@ export function WarehousesPage() {
                 <select
                   value={assign.product}
                   onChange={(e) => setAssign((a) => ({ ...a, product: e.target.value }))}
-                  className="w-full rounded-md border-2 border-hairline bg-canvas px-3 py-2 text-sm outline-none focus:border-accent"
+                  className="w-full rounded-md border border-hairline bg-canvas px-3 py-2 text-sm outline-none focus:border-primary"
                 >
                   <option value="">Selecciona un producto</option>
                   {products?.map((p) => (
@@ -281,7 +281,7 @@ export function WarehousesPage() {
                   ))}
                 </select>
                 <div className="mt-2 flex gap-2">
-                  <a href="/inventario" className="text-xs font-semibold text-accent hover:underline">
+                  <a href="/inventario" className="text-xs font-semibold text-primary hover:underline">
                     + Nuevo producto
                   </a>
                 </div>
@@ -296,7 +296,7 @@ export function WarehousesPage() {
                     step="0.01"
                     value={assign.quantity}
                     onChange={(e) => setAssign((a) => ({ ...a, quantity: e.target.value }))}
-                    className="w-full rounded-md border-2 border-hairline bg-canvas px-3 py-2 text-sm outline-none focus:border-accent"
+                    className="w-full rounded-md border border-hairline bg-canvas px-3 py-2 text-sm outline-none focus:border-primary"
                   />
                 </div>
               </div>
@@ -304,14 +304,14 @@ export function WarehousesPage() {
             <div className="flex justify-end gap-3 border-t border-hairline p-4">
               <button
                 onClick={() => setAssign({ open: false, warehouse: null, product: "", quantity: "" })}
-                className="rounded-md border-2 border-hairline px-4 py-2 text-sm font-semibold text-ink hover:bg-hairline"
+                className="rounded-md border border-hairline px-4 py-2 text-sm font-semibold text-ink hover:bg-hairline"
               >
                 Cancelar
               </button>
               <button
                 onClick={() => assignMutation.mutate()}
                 disabled={!assign.product || !assign.quantity || assignMutation.isPending}
-                className="rounded-md bg-accent px-4 py-2 text-sm font-semibold text-white hover:bg-accent/90 disabled:opacity-50"
+                className="rounded-md bg-accent px-4 py-2 text-sm font-semibold text-primary hover:bg-accent/90 disabled:opacity-50"
               >
                 Asignar
               </button>

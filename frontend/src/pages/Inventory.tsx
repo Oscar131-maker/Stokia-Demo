@@ -202,7 +202,7 @@ export function InventoryPage() {
     <div className="mx-auto max-w-5xl px-8 py-10">
       <header className="mb-8 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <IconBox className="h-6 w-6 text-accent" />
+          <IconBox className="h-6 w-6 text-primary" />
           <h1 className="font-display text-3xl font-bold text-ink">Inventario</h1>
         </div>
         <div className="flex items-center gap-3">
@@ -216,14 +216,14 @@ export function InventoryPage() {
           )}
           <button
             onClick={openCreate}
-            className="rounded-md bg-accent px-4 py-2 text-sm font-semibold text-white hover:bg-accent/90"
+            className="rounded-md bg-accent px-4 py-2 text-sm font-semibold text-primary hover:bg-accent/90"
           >
             Nuevo producto
           </button>
           <select
             value={warehouseId}
             onChange={(e) => setWarehouseId(e.target.value)}
-            className="rounded-md border-2 border-hairline bg-surface px-3 py-2 text-sm outline-none focus:border-accent"
+            className="rounded-md border border-hairline bg-surface px-3 py-2 text-sm outline-none focus:border-primary"
           >
             {warehouses?.map((w) => (
               <option key={w.id} value={w.id}>
@@ -234,7 +234,7 @@ export function InventoryPage() {
         </div>
       </header>
 
-      <div className="rounded-lg border-2 border-hairline bg-surface p-6">
+      <div className="rounded-xl border border-hairline bg-surface p-6">
         {isLoading ? (
           <p className="text-sm text-muted">Cargando existencias...</p>
         ) : (
@@ -246,7 +246,7 @@ export function InventoryPage() {
                     type="checkbox"
                     checked={allSelected}
                     onChange={toggleSelectAll}
-                    className="h-4 w-4 accent-accent"
+                    className="h-4 w-4 accent-primary"
                   />
                 </th>
                 <th className="pb-2">Producto</th>
@@ -267,7 +267,7 @@ export function InventoryPage() {
                         type="checkbox"
                         checked={checked}
                         onChange={() => toggleSelect(item.product_id)}
-                        className="h-4 w-4 accent-accent"
+                        className="h-4 w-4 accent-primary"
                       />
                     </td>
                     <td className="py-2.5">
@@ -294,14 +294,14 @@ export function InventoryPage() {
                         <div className="flex items-center justify-end gap-3">
                           <button
                             onClick={() => setKardexProduct(product)}
-                            className="inline-flex items-center gap-1 text-xs font-semibold text-steel hover:text-accent hover:underline"
+                            className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:text-primary hover:underline"
                             title="Ver kardex de movimientos"
                           >
                             <IconClipboard className="h-3.5 w-3.5" /> Kardex
                           </button>
                           <button
                             onClick={() => openEdit(product, item)}
-                            className="text-xs font-semibold text-accent hover:underline"
+                            className="text-xs font-semibold text-primary hover:underline"
                           >
                             Editar
                           </button>
@@ -318,7 +318,7 @@ export function InventoryPage() {
 
       {isOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4">
-          <div className="flex w-full max-w-2xl max-h-[85vh] flex-col rounded-lg border-2 border-hairline bg-surface shadow-xl">
+          <div className="flex w-full max-w-2xl max-h-[85vh] flex-col rounded-xl border border-hairline bg-surface shadow-xl">
             <div className="border-b border-hairline p-4">
               <h2 className="font-display text-xl font-bold text-ink">
                 {isEditing ? "Editar producto" : "Nuevo producto"}
@@ -332,7 +332,7 @@ export function InventoryPage() {
                   value={form.code}
                   disabled={isEditing}
                   onChange={(e) => setForm({ ...form, code: e.target.value })}
-                  className="w-full rounded-md border-2 border-hairline bg-surface px-3 py-2 text-sm outline-none focus:border-accent disabled:bg-hairline/30"
+                  className="w-full rounded-md border border-hairline bg-surface px-3 py-2 text-sm outline-none focus:border-primary disabled:bg-hairline/30"
                 />
               </Field>
               <Field label="Nombre" hint="Nombre descriptivo, ej. Martillo de uña 16 oz">
@@ -340,14 +340,14 @@ export function InventoryPage() {
                   placeholder="Martillo de uña 16 oz"
                   value={form.name}
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
-                  className="w-full rounded-md border-2 border-hairline bg-surface px-3 py-2 text-sm outline-none focus:border-accent"
+                  className="w-full rounded-md border border-hairline bg-surface px-3 py-2 text-sm outline-none focus:border-primary"
                 />
               </Field>
               <Field label="Categoria" hint="Selecciona la categoria del producto">
                 <select
                   value={form.category}
                   onChange={(e) => setForm({ ...form, category: e.target.value })}
-                  className="w-full rounded-md border-2 border-hairline bg-surface px-3 py-2 text-sm outline-none focus:border-accent"
+                  className="w-full rounded-md border border-hairline bg-surface px-3 py-2 text-sm outline-none focus:border-primary"
                 >
                   <option value="">Sin categoria</option>
                   {categories?.map((c) => (
@@ -362,7 +362,7 @@ export function InventoryPage() {
                   placeholder="Truper"
                   value={form.brand}
                   onChange={(e) => setForm({ ...form, brand: e.target.value })}
-                  className="w-full rounded-md border-2 border-hairline bg-surface px-3 py-2 text-sm outline-none focus:border-accent"
+                  className="w-full rounded-md border border-hairline bg-surface px-3 py-2 text-sm outline-none focus:border-primary"
                 />
               </Field>
               <Field label="Unidad de medida" hint="Como se vende: UND, CJA, GAL, KG, MTR">
@@ -370,7 +370,7 @@ export function InventoryPage() {
                   placeholder="UND"
                   value={form.unit_of_measure}
                   onChange={(e) => setForm({ ...form, unit_of_measure: e.target.value })}
-                  className="w-full rounded-md border-2 border-hairline bg-surface px-3 py-2 text-sm outline-none focus:border-accent"
+                  className="w-full rounded-md border border-hairline bg-surface px-3 py-2 text-sm outline-none focus:border-primary"
                 />
               </Field>
               {!isEditing && (
@@ -381,7 +381,7 @@ export function InventoryPage() {
                     step="0.01"
                     value={form.base_cost}
                     onChange={(e) => setForm({ ...form, base_cost: e.target.value })}
-                    className="w-full rounded-md border-2 border-hairline bg-surface px-3 py-2 text-sm outline-none focus:border-accent"
+                    className="w-full rounded-md border border-hairline bg-surface px-3 py-2 text-sm outline-none focus:border-primary"
                   />
                 </Field>
               )}
@@ -390,7 +390,7 @@ export function InventoryPage() {
                   <select
                     value={form.warehouse_id}
                     onChange={(e) => setForm({ ...form, warehouse_id: e.target.value })}
-                    className="w-full rounded-md border-2 border-hairline bg-surface px-3 py-2 text-sm outline-none focus:border-accent"
+                    className="w-full rounded-md border border-hairline bg-surface px-3 py-2 text-sm outline-none focus:border-primary"
                   >
                     {warehouses?.map((w) => (
                       <option key={w.id} value={w.id}>
@@ -408,7 +408,7 @@ export function InventoryPage() {
                     step="0.01"
                     value={form.quantity}
                     onChange={(e) => setForm({ ...form, quantity: e.target.value })}
-                    className="w-full rounded-md border-2 border-hairline bg-surface px-3 py-2 text-sm outline-none focus:border-accent"
+                    className="w-full rounded-md border border-hairline bg-surface px-3 py-2 text-sm outline-none focus:border-primary"
                   />
                 </Field>
               )}
@@ -417,7 +417,7 @@ export function InventoryPage() {
                   <select
                     value={form.warehouse_id}
                     onChange={(e) => setForm({ ...form, warehouse_id: e.target.value })}
-                    className="w-full rounded-md border-2 border-hairline bg-surface px-3 py-2 text-sm outline-none focus:border-accent"
+                    className="w-full rounded-md border border-hairline bg-surface px-3 py-2 text-sm outline-none focus:border-primary"
                   >
                     {warehouses?.map((w) => (
                       <option key={w.id} value={w.id}>
@@ -434,7 +434,7 @@ export function InventoryPage() {
                     step="0.01"
                     value={form.min_stock}
                     onChange={(e) => setForm({ ...form, min_stock: e.target.value })}
-                    className="w-full rounded-md border-2 border-hairline bg-surface px-3 py-2 text-sm outline-none focus:border-accent"
+                    className="w-full rounded-md border border-hairline bg-surface px-3 py-2 text-sm outline-none focus:border-primary"
                   />
                 </Field>
               </div>
@@ -442,14 +442,14 @@ export function InventoryPage() {
             <div className="flex justify-end gap-3 border-t border-hairline p-4">
               <button
                 onClick={() => setIsOpen(false)}
-                className="rounded-md border-2 border-hairline px-4 py-2 text-sm font-semibold text-ink hover:bg-hairline"
+                className="rounded-md border border-hairline px-4 py-2 text-sm font-semibold text-ink hover:bg-hairline"
               >
                 Cancelar
               </button>
               <button
                 onClick={() => (isEditing ? updateMutation.mutate() : createMutation.mutate())}
                 disabled={(!isEditing && !form.code) || !form.name || (isEditing ? updateMutation.isPending : createMutation.isPending)}
-                className="rounded-md bg-accent px-4 py-2 text-sm font-semibold text-white hover:bg-accent/90 disabled:opacity-50"
+                className="rounded-md bg-accent px-4 py-2 text-sm font-semibold text-primary hover:bg-accent/90 disabled:opacity-50"
               >
                 {isEditing
                   ? updateMutation.isPending
@@ -507,7 +507,7 @@ function KardexModal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4" onClick={onClose}>
       <div
-        className="flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-lg border-2 border-hairline bg-surface shadow-xl"
+        className="flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-xl border border-hairline bg-surface shadow-xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between border-b border-hairline bg-canvas/50 p-5">
@@ -526,7 +526,7 @@ function KardexModal({
           <select
             value={filterWarehouse}
             onChange={(e) => setFilterWarehouse(e.target.value)}
-            className="rounded-md border-2 border-hairline bg-surface px-3 py-1.5 text-xs font-medium outline-none focus:border-accent"
+            className="rounded-md border border-hairline bg-surface px-3 py-1.5 text-xs font-medium outline-none focus:border-primary"
           >
             <option value="">Todas las bodegas</option>
             {warehouses.map((w) => (
@@ -536,7 +536,7 @@ function KardexModal({
           <select
             value={filterType}
             onChange={(e) => setFilterType(e.target.value as MovementType | "")}
-            className="rounded-md border-2 border-hairline bg-surface px-3 py-1.5 text-xs font-medium outline-none focus:border-accent"
+            className="rounded-md border border-hairline bg-surface px-3 py-1.5 text-xs font-medium outline-none focus:border-primary"
           >
             <option value="">Todos los movimientos</option>
             {Object.entries(MOVEMENT_LABELS).map(([value, label]) => (
@@ -547,14 +547,14 @@ function KardexModal({
             type="date"
             value={from}
             onChange={(e) => setFrom(e.target.value)}
-            className="rounded-md border-2 border-hairline bg-surface px-2 py-1.5 text-xs outline-none focus:border-accent"
+            className="rounded-md border border-hairline bg-surface px-2 py-1.5 text-xs outline-none focus:border-primary"
           />
           <span className="text-xs text-muted">a</span>
           <input
             type="date"
             value={to}
             onChange={(e) => setTo(e.target.value)}
-            className="rounded-md border-2 border-hairline bg-surface px-2 py-1.5 text-xs outline-none focus:border-accent"
+            className="rounded-md border border-hairline bg-surface px-2 py-1.5 text-xs outline-none focus:border-primary"
           />
         </div>
 

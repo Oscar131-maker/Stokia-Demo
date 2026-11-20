@@ -51,7 +51,7 @@ export function ProductsPage() {
     <div className="mx-auto max-w-5xl px-8 py-10">
       <header className="mb-8 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <IconTag className="h-6 w-6 text-accent" />
+          <IconTag className="h-6 w-6 text-primary" />
           <div>
             <h1 className="font-display text-3xl font-bold text-ink">Productos</h1>
             <p className="text-sm text-muted">Catalogo, listas de precios y precios especiales por cliente</p>
@@ -62,7 +62,7 @@ export function ProductsPage() {
             setEditing(null);
             setShowForm(true);
           }}
-          className="inline-flex items-center gap-1.5 rounded-md bg-accent px-4 py-2 text-sm font-semibold text-white hover:bg-accent/90"
+          className="inline-flex items-center gap-1.5 rounded-md bg-accent px-4 py-2 text-sm font-semibold text-primary hover:bg-accent/90"
         >
           <IconPlus className="h-4 w-4" /> Nuevo producto
         </button>
@@ -75,13 +75,13 @@ export function ProductsPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Buscar por codigo o nombre..."
-            className="w-full rounded-md border-2 border-hairline bg-surface py-2 pl-9 pr-3 text-sm outline-none focus:border-accent"
+            className="w-full rounded-md border border-hairline bg-surface py-2 pl-9 pr-3 text-sm outline-none focus:border-primary"
           />
         </label>
         <select
           value={category}
           onChange={(e) => setCategory(e.target.value)}
-          className="rounded-md border-2 border-hairline bg-surface px-3 py-2 text-sm font-medium outline-none focus:border-accent"
+          className="rounded-md border border-hairline bg-surface px-3 py-2 text-sm font-medium outline-none focus:border-primary"
         >
           <option value="">Todas las categorias</option>
           {categories?.map((c) => (
@@ -90,7 +90,7 @@ export function ProductsPage() {
         </select>
       </div>
 
-      <div className="rounded-lg border-2 border-hairline bg-surface p-6">
+      <div className="rounded-xl border border-hairline bg-surface p-6">
         {isLoading ? (
           <p className="text-sm text-muted">Cargando productos...</p>
         ) : filtered.length === 0 ? (
@@ -126,7 +126,7 @@ export function ProductsPage() {
                     <div className="flex items-center justify-end gap-3">
                       <button
                         onClick={() => setDetail(p)}
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-steel hover:text-accent hover:underline"
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:text-primary hover:underline"
                       >
                         <IconTag className="h-3.5 w-3.5" /> Precios
                       </button>
@@ -135,7 +135,7 @@ export function ProductsPage() {
                           setEditing(p);
                           setShowForm(true);
                         }}
-                        className="text-xs font-semibold text-accent hover:underline"
+                        className="text-xs font-semibold text-primary hover:underline"
                       >
                         Editar
                       </button>
@@ -200,7 +200,7 @@ function ProductFormModal({ product, onClose }: { product: Product | null; onClo
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4" onClick={onClose}>
       <div
-        className="w-full max-w-lg rounded-lg border-2 border-hairline bg-surface shadow-xl"
+        className="w-full max-w-lg rounded-xl border border-hairline bg-surface shadow-xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-hairline p-4">
@@ -218,7 +218,7 @@ function ProductFormModal({ product, onClose }: { product: Product | null; onClo
               value={form.code}
               disabled={!!product}
               onChange={(e) => setForm({ ...form, code: e.target.value })}
-              className="rounded-md border-2 border-hairline bg-canvas px-3 py-2 text-sm outline-none focus:border-accent disabled:bg-hairline/30"
+              className="rounded-md border border-hairline bg-canvas px-3 py-2 text-sm outline-none focus:border-primary disabled:bg-hairline/30"
             />
           </label>
           <label className="flex flex-col gap-1">
@@ -226,7 +226,7 @@ function ProductFormModal({ product, onClose }: { product: Product | null; onClo
             <input
               value={form.unit_of_measure}
               onChange={(e) => setForm({ ...form, unit_of_measure: e.target.value })}
-              className="rounded-md border-2 border-hairline bg-canvas px-3 py-2 text-sm outline-none focus:border-accent"
+              className="rounded-md border border-hairline bg-canvas px-3 py-2 text-sm outline-none focus:border-primary"
             />
           </label>
           <label className="col-span-2 flex flex-col gap-1">
@@ -234,7 +234,7 @@ function ProductFormModal({ product, onClose }: { product: Product | null; onClo
             <input
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
-              className="rounded-md border-2 border-hairline bg-canvas px-3 py-2 text-sm outline-none focus:border-accent"
+              className="rounded-md border border-hairline bg-canvas px-3 py-2 text-sm outline-none focus:border-primary"
             />
           </label>
           <label className="flex flex-col gap-1">
@@ -242,7 +242,7 @@ function ProductFormModal({ product, onClose }: { product: Product | null; onClo
             <select
               value={form.category}
               onChange={(e) => setForm({ ...form, category: e.target.value })}
-              className="rounded-md border-2 border-hairline bg-canvas px-3 py-2 text-sm outline-none focus:border-accent"
+              className="rounded-md border border-hairline bg-canvas px-3 py-2 text-sm outline-none focus:border-primary"
             >
               <option value="">Sin categoria</option>
               {categories?.map((c) => (
@@ -255,7 +255,7 @@ function ProductFormModal({ product, onClose }: { product: Product | null; onClo
             <input
               value={form.brand}
               onChange={(e) => setForm({ ...form, brand: e.target.value })}
-              className="rounded-md border-2 border-hairline bg-canvas px-3 py-2 text-sm outline-none focus:border-accent"
+              className="rounded-md border border-hairline bg-canvas px-3 py-2 text-sm outline-none focus:border-primary"
             />
           </label>
           {!product && (
@@ -267,7 +267,7 @@ function ProductFormModal({ product, onClose }: { product: Product | null; onClo
                 min={0}
                 value={form.base_cost}
                 onChange={(e) => setForm({ ...form, base_cost: e.target.value })}
-                className="rounded-md border-2 border-hairline bg-canvas px-3 py-2 font-mono text-sm outline-none focus:border-accent"
+                className="rounded-md border border-hairline bg-canvas px-3 py-2 font-mono text-sm outline-none focus:border-primary"
               />
               <span className="text-[11px] text-muted">El costo se recalcula con cada recepcion de compra (CPP).</span>
             </label>
@@ -276,14 +276,14 @@ function ProductFormModal({ product, onClose }: { product: Product | null; onClo
         <div className="flex justify-end gap-3 border-t border-hairline p-4">
           <button
             onClick={onClose}
-            className="rounded-md border-2 border-hairline px-4 py-2 text-sm font-semibold text-ink hover:bg-hairline"
+            className="rounded-md border border-hairline px-4 py-2 text-sm font-semibold text-ink hover:bg-hairline"
           >
             Cancelar
           </button>
           <button
             onClick={() => mutation.mutate()}
             disabled={mutation.isPending || !form.name || (!product && !form.code)}
-            className="rounded-md bg-accent px-4 py-2 text-sm font-semibold text-white hover:bg-accent/90 disabled:opacity-50"
+            className="rounded-md bg-accent px-4 py-2 text-sm font-semibold text-primary hover:bg-accent/90 disabled:opacity-50"
           >
             {mutation.isPending ? "Guardando..." : "Guardar"}
           </button>
@@ -301,7 +301,7 @@ function ProductDetailModal({ product, onClose }: { product: Product; onClose: (
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4" onClick={onClose}>
       <div
-        className="flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-lg border-2 border-hairline bg-surface shadow-xl"
+        className="flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-xl border border-hairline bg-surface shadow-xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between border-b border-hairline bg-canvas/50 p-5">
@@ -328,7 +328,7 @@ function ProductDetailModal({ product, onClose }: { product: Product; onClose: (
               key={t.key}
               onClick={() => setTab(t.key)}
               className={`border-b-2 px-2 py-3 text-xs font-semibold uppercase tracking-wide transition-colors ${
-                tab === t.key ? "border-accent text-accent" : "border-transparent text-muted hover:text-ink"
+                tab === t.key ? "border-primary text-primary" : "border-transparent text-muted hover:text-ink"
               }`}
             >
               {t.label}
@@ -422,7 +422,7 @@ function PriceListsTab({ product }: { product: Product }) {
                 <td className="py-2.5 text-right font-mono text-body">
                   {pp.fixed_price != null ? formatMoney(pp.fixed_price) : "-"}
                 </td>
-                <td className="py-2.5 text-right font-mono font-bold text-accent">{formatMoney(pp.final_price)}</td>
+                <td className="py-2.5 text-right font-mono font-bold text-primary">{formatMoney(pp.final_price)}</td>
                 <td className="py-2.5 text-right">
                   <button
                     onClick={() => {
@@ -431,7 +431,7 @@ function PriceListsTab({ product }: { product: Product }) {
                       setEditFixed(pp.fixed_price ?? "");
                       setEditReason("");
                     }}
-                    className="text-xs font-semibold text-accent hover:underline"
+                    className="text-xs font-semibold text-primary hover:underline"
                   >
                     Editar
                   </button>
@@ -443,8 +443,8 @@ function PriceListsTab({ product }: { product: Product }) {
       )}
 
       {editingPrice ? (
-        <div className="rounded-md border-2 border-accent/40 bg-accent-soft/40 p-4">
-          <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-accent">
+        <div className="rounded-md border border-primary/40 bg-accent-soft/40 p-4">
+          <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-primary">
             Editar {editingPrice.price_list?.name ?? "lista"}
           </p>
           <div className="grid grid-cols-3 gap-3">
@@ -455,7 +455,7 @@ function PriceListsTab({ product }: { product: Product }) {
                 step="0.01"
                 value={editMargin}
                 onChange={(e) => setEditMargin(e.target.value)}
-                className="rounded-md border-2 border-hairline bg-surface px-3 py-2 font-mono text-sm outline-none focus:border-accent"
+                className="rounded-md border border-hairline bg-surface px-3 py-2 font-mono text-sm outline-none focus:border-primary"
               />
             </label>
             <label className="flex flex-col gap-1">
@@ -467,7 +467,7 @@ function PriceListsTab({ product }: { product: Product }) {
                 value={editFixed}
                 onChange={(e) => setEditFixed(e.target.value)}
                 placeholder="Vacio = usa margen"
-                className="rounded-md border-2 border-hairline bg-surface px-3 py-2 font-mono text-sm outline-none focus:border-accent"
+                className="rounded-md border border-hairline bg-surface px-3 py-2 font-mono text-sm outline-none focus:border-primary"
               />
             </label>
             <label className="flex flex-col gap-1">
@@ -476,21 +476,21 @@ function PriceListsTab({ product }: { product: Product }) {
                 value={editReason}
                 onChange={(e) => setEditReason(e.target.value)}
                 placeholder="ej. promocion"
-                className="rounded-md border-2 border-hairline bg-surface px-3 py-2 text-sm outline-none focus:border-accent"
+                className="rounded-md border border-hairline bg-surface px-3 py-2 text-sm outline-none focus:border-primary"
               />
             </label>
           </div>
           <div className="mt-3 flex justify-end gap-2">
             <button
               onClick={() => setEditingPrice(null)}
-              className="rounded-md border-2 border-hairline px-3 py-1.5 text-xs font-semibold text-ink hover:bg-hairline"
+              className="rounded-md border border-hairline px-3 py-1.5 text-xs font-semibold text-ink hover:bg-hairline"
             >
               Cancelar
             </button>
             <button
               onClick={() => updateMutation.mutate()}
               disabled={updateMutation.isPending}
-              className="rounded-md bg-accent px-3 py-1.5 text-xs font-bold text-white hover:bg-accent/90 disabled:opacity-60"
+              className="rounded-md bg-accent px-3 py-1.5 text-xs font-bold text-primary hover:bg-accent/90 disabled:opacity-60"
             >
               Guardar precio
             </button>
@@ -498,13 +498,13 @@ function PriceListsTab({ product }: { product: Product }) {
         </div>
       ) : (
         availableLists.length > 0 && (
-          <div className="flex items-end gap-3 rounded-md border-2 border-dashed border-hairline p-4">
+          <div className="flex items-end gap-3 rounded-md border border-dashed border-hairline p-4">
             <label className="flex flex-1 flex-col gap-1">
               <span className="text-[11px] font-semibold uppercase tracking-wide text-muted">Asignar a lista</span>
               <select
                 value={newListId}
                 onChange={(e) => setNewListId(e.target.value)}
-                className="rounded-md border-2 border-hairline bg-surface px-3 py-2 text-sm outline-none focus:border-accent"
+                className="rounded-md border border-hairline bg-surface px-3 py-2 text-sm outline-none focus:border-primary"
               >
                 <option value="">Selecciona una lista...</option>
                 {availableLists.map((pl) => (
@@ -519,13 +519,13 @@ function PriceListsTab({ product }: { product: Product }) {
                 step="0.01"
                 value={newMargin}
                 onChange={(e) => setNewMargin(e.target.value)}
-                className="rounded-md border-2 border-hairline bg-surface px-3 py-2 font-mono text-sm outline-none focus:border-accent"
+                className="rounded-md border border-hairline bg-surface px-3 py-2 font-mono text-sm outline-none focus:border-primary"
               />
             </label>
             <button
               onClick={() => assignMutation.mutate()}
               disabled={!newListId || assignMutation.isPending}
-              className="rounded-md bg-steel px-4 py-2 text-sm font-semibold text-white hover:bg-steel-dark disabled:opacity-50"
+              className="rounded-md bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary-dark disabled:opacity-50"
             >
               Asignar
             </button>
@@ -601,7 +601,7 @@ function SpecialPricesTab({ product }: { product: Product }) {
                   <p className="font-medium text-ink">{sp.customer?.business_name ?? sp.customer_id}</p>
                   <p className="font-mono text-xs text-muted">{sp.customer?.tax_id}</p>
                 </td>
-                <td className="py-2.5 text-right font-mono font-bold text-accent">{formatMoney(sp.fixed_price)}</td>
+                <td className="py-2.5 text-right font-mono font-bold text-primary">{formatMoney(sp.fixed_price)}</td>
                 <td className="py-2.5 text-right text-xs text-muted">
                   {sp.valid_until ? new Date(sp.valid_until).toLocaleDateString("es-EC") : "Sin vencimiento"}
                 </td>
@@ -620,13 +620,13 @@ function SpecialPricesTab({ product }: { product: Product }) {
         </table>
       )}
 
-      <div className="flex items-end gap-3 rounded-md border-2 border-dashed border-hairline p-4">
+      <div className="flex items-end gap-3 rounded-md border border-dashed border-hairline p-4">
         <label className="flex flex-1 flex-col gap-1">
           <span className="text-[11px] font-semibold uppercase tracking-wide text-muted">Cliente</span>
           <select
             value={customerId}
             onChange={(e) => setCustomerId(e.target.value)}
-            className="rounded-md border-2 border-hairline bg-surface px-3 py-2 text-sm outline-none focus:border-accent"
+            className="rounded-md border border-hairline bg-surface px-3 py-2 text-sm outline-none focus:border-primary"
           >
             <option value="">Selecciona un cliente...</option>
             {customers?.map((c) => (
@@ -642,7 +642,7 @@ function SpecialPricesTab({ product }: { product: Product }) {
             min={0}
             value={price}
             onChange={(e) => setPrice(e.target.value)}
-            className="rounded-md border-2 border-hairline bg-surface px-3 py-2 font-mono text-sm outline-none focus:border-accent"
+            className="rounded-md border border-hairline bg-surface px-3 py-2 font-mono text-sm outline-none focus:border-primary"
           />
         </label>
         <label className="flex w-36 flex-col gap-1">
@@ -651,13 +651,13 @@ function SpecialPricesTab({ product }: { product: Product }) {
             type="date"
             value={validUntil}
             onChange={(e) => setValidUntil(e.target.value)}
-            className="rounded-md border-2 border-hairline bg-surface px-3 py-2 text-sm outline-none focus:border-accent"
+            className="rounded-md border border-hairline bg-surface px-3 py-2 text-sm outline-none focus:border-primary"
           />
         </label>
         <button
           onClick={() => upsertMutation.mutate()}
           disabled={!customerId || !price || upsertMutation.isPending}
-          className="rounded-md bg-steel px-4 py-2 text-sm font-semibold text-white hover:bg-steel-dark disabled:opacity-50"
+          className="rounded-md bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary-dark disabled:opacity-50"
         >
           Guardar
         </button>

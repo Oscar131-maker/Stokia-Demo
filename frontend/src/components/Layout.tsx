@@ -3,9 +3,30 @@ import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import clsx from "clsx";
 import { useAuthStore } from "../store/auth";
 import { roleLabel } from "../lib/format";
-import { IconAlert, IconBox, IconCart, IconCash, IconChart, IconChevron, IconClipboard, IconGrid, IconLogout, IconShield, IconTag, IconTruck, IconUsers, IconWrenchBolt } from "./icons";
+import {
+  IconAlert,
+  IconBell,
+  IconBox,
+  IconCart,
+  IconCash,
+  IconChart,
+  IconChevron,
+  IconChevronDown,
+  IconClipboard,
+  IconGrid,
+  IconLogout,
+  IconMenu,
+  IconSearch,
+  IconShield,
+  IconStore,
+  IconTag,
+  IconTruck,
+  IconUsers,
+  IconWrenchBolt,
+} from "./icons";
 import { useQuery } from "@tanstack/react-query";
 import { getCurrentRegister } from "../api/cash";
+import { listWarehouses } from "../api/catalog";
 import type { RoleName } from "../types";
 
 interface NavChild {
@@ -22,10 +43,10 @@ interface NavItem {
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { to: "/dashboard", label: "Tablero", icon: IconGrid, roles: ["administrador", "gerencia"] },
+  { to: "/dashboard", label: "Inicio", icon: IconGrid, roles: ["administrador", "gerencia"] },
   {
     to: "/pos",
-    label: "Punto de venta",
+    label: "Punto de Venta",
     icon: IconCart,
     roles: ["administrador", "gerencia", "cajero"],
     children: [
@@ -34,8 +55,9 @@ const NAV_ITEMS: NavItem[] = [
     ],
   },
   { to: "/caja", label: "Caja", icon: IconCash, roles: ["administrador", "gerencia", "cajero"] },
-  { to: "/productos", label: "Productos", icon: IconTag, roles: ["administrador", "gerencia", "bodega", "compras"] },
   { to: "/inventario", label: "Inventario", icon: IconBox, roles: ["administrador", "gerencia", "bodega", "compras", "cajero"] },
+  { to: "/productos", label: "Productos", icon: IconTag, roles: ["administrador", "gerencia", "bodega", "compras"] },
+  { to: "/categorias", label: "Categorías", icon: IconClipboard, roles: ["administrador", "gerencia", "bodega", "compras"] },
   {
     to: "/compras",
     label: "Compras",
@@ -46,11 +68,10 @@ const NAV_ITEMS: NavItem[] = [
       { to: "/proveedores", label: "Proveedores" },
     ],
   },
-  { to: "/reportes", label: "Reportes", icon: IconChart, roles: ["administrador", "gerencia"] },
-  { to: "/auditoria", label: "Auditoria", icon: IconShield, roles: ["administrador", "gerencia"] },
-  { to: "/categorias", label: "Categorias", icon: IconClipboard, roles: ["administrador", "gerencia", "bodega", "compras"] },
-  { to: "/bodegas", label: "Bodegas", icon: IconBox, roles: ["administrador", "gerencia", "bodega"] },
   { to: "/clientes", label: "Clientes", icon: IconUsers, roles: ["administrador", "gerencia", "cajero"] },
+  { to: "/bodegas", label: "Bodegas", icon: IconStore, roles: ["administrador", "gerencia", "bodega"] },
+  { to: "/reportes", label: "Reportes", icon: IconChart, roles: ["administrador", "gerencia"] },
+  { to: "/auditoria", label: "Auditoría", icon: IconShield, roles: ["administrador", "gerencia"] },
 ];
 
 export function Layout() {
@@ -58,6 +79,7 @@ export function Layout() {
   const navigate = useNavigate();
   const location = useLocation();
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
+  const [mini, setMini] = useState(false);
 
   const { data: register } = useQuery({
     queryKey: ["current-register"],
@@ -66,6 +88,14 @@ export function Layout() {
     refetchInterval: 30000,
   });
 
+  const { data: warehouses } = useQuery({
+    queryKey: ["warehouses"],
+    queryFn: listWarehouses,
+    staleTime: 300_000,
+  });
+
+  const branchName = warehouses?.[0]?.name ?? "Sucursal Principal";
+
   const visibleItems = NAV_ITEMS.filter((item) => !item.roles || (user && item.roles.includes(user.role.name)));
 
   function handleLogout() {
@@ -73,30 +103,55 @@ export function Layout() {
     navigate("/login");
   }
 
+  const linkClass = (isActive: boolean) =>
+    clsx(
+      "flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all",
+      mini && "justify-center px-0",
+      isActive
+        ? "bg-accent font-semibold text-primary shadow-sm"
+        : "text-white/65 hover:bg-white/5 hover:text-white",
+    );
+
   return (
     <div className="flex min-h-screen">
-      <aside className="flex w-60 shrink-0 flex-col justify-between bg-steel text-white/90">
-        <div>
-          <div className="flex items-center gap-2 px-5 py-6">
-            <IconWrenchBolt className="h-6 w-6 text-accent" />
-            <span className="font-display text-lg font-bold tracking-tight text-white">STOKIA</span>
+      {/* Sidebar navy con acento amarillo (identidad Stokia). */}
+      <aside
+        className={clsx(
+          "relative flex shrink-0 flex-col justify-between overflow-hidden bg-primary text-white/90 transition-all duration-200",
+          mini ? "w-[76px]" : "w-64",
+        )}
+      >
+        <div className="relative z-10">
+          {/* Logo de marca */}
+          <div className={clsx("flex items-center gap-3 px-5 pb-6 pt-6", mini && "justify-center px-0")}>
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent">
+              <IconWrenchBolt className="h-5.5 w-5.5 text-primary" />
+            </div>
+            {!mini && (
+              <div className="leading-tight">
+                <p className="font-display text-lg font-bold tracking-tight text-white">Stokia</p>
+                <p className="text-[10px] font-medium text-white/50">Gestión para Ferreterías</p>
+              </div>
+            )}
           </div>
-          <nav className="flex flex-col gap-0.5 px-3">
+
+          <nav className={clsx("flex flex-col gap-1", mini ? "px-3" : "px-4")}>
             {visibleItems.map((item) => {
-              if (!item.children) {
+              if (!item.children || mini) {
                 return (
                   <NavLink
                     key={item.to}
                     to={item.to!}
+                    title={item.label}
                     className={({ isActive }) =>
-                      clsx(
-                        "flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium transition-colors",
-                        isActive ? "bg-white/10 text-white" : "text-white/70 hover:bg-white/5 hover:text-white",
+                      linkClass(
+                        isActive ||
+                          (!!item.children && !!item.to && location.pathname.startsWith(item.to)),
                       )
                     }
                   >
-                    <item.icon className="h-4.5 w-4.5" />
-                    {item.label}
+                    <item.icon className="h-5 w-5 shrink-0" />
+                    {!mini && item.label}
                   </NavLink>
                 );
               }
@@ -106,21 +161,13 @@ export function Layout() {
               return (
                 <div key={item.label}>
                   <div className="flex items-center">
-                    <NavLink
-                      to={item.to!}
-                      className={({ isActive }) =>
-                        clsx(
-                          "flex flex-1 items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium transition-colors",
-                          isActive ? "bg-white/10 text-white" : "text-white/70 hover:bg-white/5 hover:text-white",
-                        )
-                      }
-                    >
-                      <item.icon className="h-4.5 w-4.5" />
+                    <NavLink to={item.to!} className={({ isActive }) => clsx(linkClass(isActive || inSection), "flex-1")}>
+                      <item.icon className="h-5 w-5 shrink-0" />
                       {item.label}
                     </NavLink>
                     <button
                       onClick={() => setCollapsed((c) => ({ ...c, [item.label]: expanded }))}
-                      className="rounded-md p-1.5 text-white/50 transition-colors hover:bg-white/10 hover:text-white"
+                      className="rounded-md p-1.5 text-white/40 transition-colors hover:bg-white/10 hover:text-white"
                       title={expanded ? "Contraer" : "Expandir"}
                     >
                       <IconChevron
@@ -129,7 +176,7 @@ export function Layout() {
                     </button>
                   </div>
                   {expanded && (
-                    <div className="ml-[26px] flex flex-col gap-0.5 border-l border-white/10 pl-2.5">
+                    <div className="ml-[27px] flex flex-col gap-0.5 border-l border-white/10 pl-3">
                       {item.children.map((child) => (
                         <NavLink
                           key={child.to}
@@ -137,8 +184,10 @@ export function Layout() {
                           end
                           className={({ isActive }) =>
                             clsx(
-                              "rounded-md px-3 py-1.5 text-[13px] font-medium transition-colors",
-                              isActive ? "bg-white/10 text-white" : "text-white/55 hover:bg-white/5 hover:text-white",
+                              "rounded-lg px-3 py-1.5 text-[13px] font-medium transition-colors",
+                              isActive
+                                ? "bg-accent/15 font-semibold text-accent"
+                                : "text-white/55 hover:bg-white/5 hover:text-white",
                             )
                           }
                         >
@@ -153,38 +202,119 @@ export function Layout() {
           </nav>
         </div>
 
-        <div className="border-t border-white/10 px-5 py-4">
-          <div className="mb-3 flex items-center justify-between text-xs text-white/60">
-            <span>Caja</span>
-            {register ? (
-              <span className="inline-flex items-center gap-1 rounded-full bg-success/20 px-2 py-0.5 font-semibold text-success">
-                <span className="h-1.5 w-1.5 rounded-full bg-success" /> Abierta
-              </span>
-            ) : (
-              <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2 py-0.5 font-semibold text-white/60">
-                Cerrada
-              </span>
-            )}
-          </div>
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm font-semibold text-white">{user?.full_name}</p>
-              <p className="text-xs text-white/50">{user && roleLabel(user.role.name)}</p>
+        {/* Pie: estado de caja + usuario */}
+        <div className={clsx("relative z-10 border-t border-white/10", mini ? "px-3 py-4" : "px-5 py-4")}>
+          {!mini ? (
+            <>
+              <div className="mb-3 flex items-center justify-between text-xs text-white/60">
+                <span>Caja</span>
+                {register ? (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-success/20 px-2 py-0.5 font-semibold text-success">
+                    <span className="h-1.5 w-1.5 rounded-full bg-success" /> Abierta
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2 py-0.5 font-semibold text-white/60">
+                    Cerrada
+                  </span>
+                )}
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-semibold text-white">{user?.full_name}</p>
+                  <p className="text-xs text-white/50">{user && roleLabel(user.role.name)}</p>
+                </div>
+                <button
+                  onClick={handleLogout}
+                  className="shrink-0 rounded-lg p-2 text-white/60 transition-colors hover:bg-white/10 hover:text-accent"
+                  title="Cerrar sesión"
+                >
+                  <IconLogout className="h-4.5 w-4.5" />
+                </button>
+              </div>
+            </>
+          ) : (
+            <div className="flex flex-col items-center gap-3">
+              <span
+                className={clsx("h-2.5 w-2.5 rounded-full", register ? "bg-success" : "bg-white/30")}
+                title={register ? "Caja abierta" : "Caja cerrada"}
+              />
+              <button
+                onClick={handleLogout}
+                className="rounded-lg p-2 text-white/60 transition-colors hover:bg-white/10 hover:text-accent"
+                title="Cerrar sesión"
+              >
+                <IconLogout className="h-4.5 w-4.5" />
+              </button>
             </div>
-            <button
-              onClick={handleLogout}
-              className="rounded-md p-2 text-white/60 transition-colors hover:bg-white/10 hover:text-white"
-              title="Cerrar sesion"
-            >
-              <IconLogout className="h-4.5 w-4.5" />
-            </button>
-          </div>
+          )}
         </div>
+
+        {/* Adorno: silueta de herramienta como en los mockups */}
+        <IconWrenchBolt
+          aria-hidden
+          className="pointer-events-none absolute -bottom-6 -left-6 h-32 w-32 text-white/5"
+        />
       </aside>
 
-      <main className="flex-1 overflow-y-auto">
-        <Outlet />
-      </main>
+      <div className="flex min-w-0 flex-1 flex-col">
+        {/* Topbar navy con buscador, sucursal y usuario */}
+        <header className="relative z-20 flex h-16 shrink-0 items-center gap-4 bg-primary px-5">
+          {/* Acentos amarillos diagonales (motivo de marca) */}
+          <div className="pointer-events-none absolute right-0 top-0 h-full w-40 overflow-hidden" aria-hidden>
+            <div className="absolute -right-10 top-0 h-24 w-16 -skew-x-12 bg-accent/90" />
+            <div className="absolute -right-24 top-0 h-24 w-10 -skew-x-12 bg-accent/40" />
+          </div>
+
+          <button
+            onClick={() => setMini((m) => !m)}
+            className="rounded-lg p-2 text-white/70 transition-colors hover:bg-white/10 hover:text-white"
+            title={mini ? "Expandir menú" : "Colapsar menú"}
+          >
+            <IconMenu className="h-5 w-5" />
+          </button>
+
+          <div className="hidden items-center gap-2 text-white md:flex">
+            <IconStore className="h-4.5 w-4.5 text-accent" />
+            <div className="leading-tight">
+              <p className="text-sm font-semibold">Ferretería Stokia</p>
+              <p className="text-[11px] text-white/55">{branchName}</p>
+            </div>
+          </div>
+
+          <div className="relative mx-auto hidden w-full max-w-md lg:block">
+            <IconSearch className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-white/40" />
+            <input
+              placeholder="Buscar en el sistema..."
+              className="w-full rounded-lg border border-white/10 bg-white/10 py-2 pl-10 pr-3 text-sm text-white outline-none transition-colors placeholder:text-white/40 focus:border-accent/60 focus:bg-white/15"
+            />
+          </div>
+
+          <div className="ml-auto flex items-center gap-1.5 lg:ml-0">
+            <button
+              className="relative rounded-lg p-2 text-white/70 transition-colors hover:bg-white/10 hover:text-white"
+              title="Notificaciones"
+            >
+              <IconBell className="h-5 w-5" />
+              <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-accent ring-2 ring-primary" />
+            </button>
+
+            <div className="ml-1 flex items-center gap-2.5 rounded-xl bg-white/10 py-1.5 pl-1.5 pr-3">
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent font-display text-sm font-bold text-primary">
+                {(user?.full_name ?? "S").charAt(0).toUpperCase()}
+              </div>
+              <div className="hidden leading-tight sm:block">
+                <p className="max-w-[140px] truncate text-[13px] font-semibold text-white">{user?.full_name}</p>
+                <p className="text-[11px] text-white/55">{user && roleLabel(user.role.name)}</p>
+              </div>
+              <IconChevronDown className="h-3.5 w-3.5 text-white/50" />
+            </div>
+          </div>
+        </header>
+
+        <main className="min-w-0 flex-1 overflow-y-auto">
+          <Outlet />
+        </main>
+      </div>
     </div>
   );
 }

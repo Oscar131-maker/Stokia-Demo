@@ -29,50 +29,51 @@ export function Login() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center px-4">
-      <div className="w-full max-w-sm rounded-xl border-2 border-hairline bg-surface p-8 shadow-[4px_4px_0_0_rgba(28,27,25,0.08)]">
-        <div className="mb-8 flex flex-col items-center gap-3 text-center">
-          <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-steel">
-            <IconWrenchBolt className="h-6 w-6 text-accent" />
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-primary px-4">
+      {/* Acentos diagonales amarillos (motivo de marca) */}
+      <div className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 -skew-x-12 rounded-[3rem] bg-accent/10" />
+      <div className="pointer-events-none absolute -bottom-32 -right-16 h-96 w-56 -skew-x-12 bg-accent" />
+      <div className="pointer-events-none absolute -bottom-32 right-32 h-96 w-16 -skew-x-12 bg-accent/30" />
+      <IconWrenchBolt
+        aria-hidden
+        className="pointer-events-none absolute bottom-10 left-10 h-48 w-48 text-white/5"
+      />
+
+      <div className="relative w-full max-w-sm">
+        <div className="mb-6 flex flex-col items-center gap-3 text-center">
+          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-accent shadow-lg">
+            <IconWrenchBolt className="h-7 w-7 text-primary" />
           </div>
           <div>
-            <h1 className="font-display text-2xl font-bold text-ink">STOKIA</h1>
-            <p className="text-sm text-muted">Sistema de gestion para ferreteria</p>
+            <h1 className="font-display text-3xl font-bold tracking-tight text-white">Stokia</h1>
+            <p className="mt-1 text-sm text-white/60">Sistema de Gestión para Ferreterías</p>
           </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+        <form onSubmit={handleSubmit} className="flex flex-col gap-4 rounded-2xl bg-surface p-8 shadow-2xl">
           <div>
-            <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-muted">
-              Usuario
-            </label>
+            <label className="mb-1.5 block text-xs font-semibold text-body">Usuario</label>
             <input
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               required
               autoFocus
-              className="w-full rounded-md border-2 border-hairline bg-canvas px-3 py-2.5 text-sm text-ink outline-none focus:border-accent"
+              className="input"
               placeholder="admin"
             />
           </div>
           <div>
-            <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-muted">
-              Contrasena
-            </label>
+            <label className="mb-1.5 block text-xs font-semibold text-body">Contraseña</label>
             <input
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
-              className="w-full rounded-md border-2 border-hairline bg-canvas px-3 py-2.5 text-sm text-ink outline-none focus:border-accent"
+              className="input"
               placeholder="********"
             />
           </div>
-          <button
-            type="submit"
-            disabled={loading}
-            className="mt-2 rounded-md bg-accent py-2.5 text-sm font-semibold text-white transition-colors hover:bg-accent-active disabled:opacity-60"
-          >
+          <button type="submit" disabled={loading} className="btn-brand mt-2 py-3 font-bold uppercase tracking-wide">
             {loading ? "Ingresando..." : "Ingresar"}
           </button>
         </form>

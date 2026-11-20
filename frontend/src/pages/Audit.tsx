@@ -7,11 +7,11 @@ import { IconShield } from "../components/icons";
 
 const ACTION_STYLES: Record<string, string> = {
   crear: "bg-success-soft text-success",
-  actualizar: "bg-accent-soft text-accent",
+  actualizar: "bg-accent-soft text-primary",
   eliminar: "bg-danger-soft text-danger",
   anular: "bg-danger-soft text-danger",
   abrir: "bg-success-soft text-success",
-  cerrar: "bg-steel/10 text-steel",
+  cerrar: "bg-primary/10 text-primary",
 };
 
 const ENTITY_LABELS: Record<string, string> = {
@@ -62,18 +62,18 @@ export function AuditPage() {
   return (
     <div className="mx-auto max-w-5xl px-8 py-10">
       <header className="mb-6 flex items-center gap-2">
-        <IconShield className="h-6 w-6 text-accent" />
+        <IconShield className="h-6 w-6 text-primary" />
         <div>
           <h1 className="font-display text-3xl font-bold text-ink">Auditoria</h1>
           <p className="text-sm text-muted">Bitacora de acciones del sistema: quien hizo que y cuando</p>
         </div>
       </header>
 
-      <div className="mb-6 flex flex-wrap items-end gap-3 rounded-lg border-2 border-hairline bg-surface p-4">
+      <div className="mb-6 flex flex-wrap items-end gap-3 rounded-xl border border-hairline bg-surface p-4">
         <select
           value={userId}
           onChange={(e) => setUserId(e.target.value)}
-          className="rounded-md border-2 border-hairline bg-canvas px-3 py-2 text-sm outline-none focus:border-accent"
+          className="rounded-md border border-hairline bg-canvas px-3 py-2 text-sm outline-none focus:border-primary"
         >
           <option value="">Todos los usuarios</option>
           {users?.map((u) => (
@@ -83,7 +83,7 @@ export function AuditPage() {
         <select
           value={entity}
           onChange={(e) => setEntity(e.target.value)}
-          className="rounded-md border-2 border-hairline bg-canvas px-3 py-2 text-sm outline-none focus:border-accent"
+          className="rounded-md border border-hairline bg-canvas px-3 py-2 text-sm outline-none focus:border-primary"
         >
           <option value="">Todas las entidades</option>
           {entities.map((e) => (
@@ -93,7 +93,7 @@ export function AuditPage() {
         <select
           value={action}
           onChange={(e) => setAction(e.target.value)}
-          className="rounded-md border-2 border-hairline bg-canvas px-3 py-2 text-sm outline-none focus:border-accent"
+          className="rounded-md border border-hairline bg-canvas px-3 py-2 text-sm outline-none focus:border-primary"
         >
           <option value="">Todas las acciones</option>
           {actions.map((a) => (
@@ -104,18 +104,18 @@ export function AuditPage() {
           type="date"
           value={dateFrom}
           onChange={(e) => setDateFrom(e.target.value)}
-          className="rounded-md border-2 border-hairline bg-canvas px-2 py-1.5 text-sm outline-none focus:border-accent"
+          className="rounded-md border border-hairline bg-canvas px-2 py-1.5 text-sm outline-none focus:border-primary"
         />
         <span className="text-xs text-muted">a</span>
         <input
           type="date"
           value={dateTo}
           onChange={(e) => setDateTo(e.target.value)}
-          className="rounded-md border-2 border-hairline bg-canvas px-2 py-1.5 text-sm outline-none focus:border-accent"
+          className="rounded-md border border-hairline bg-canvas px-2 py-1.5 text-sm outline-none focus:border-primary"
         />
       </div>
 
-      <div className="rounded-lg border-2 border-hairline bg-surface p-6">
+      <div className="rounded-xl border border-hairline bg-surface p-6">
         {isLoading ? (
           <p className="text-sm text-muted">Cargando bitacora...</p>
         ) : !entries || entries.length === 0 ? (

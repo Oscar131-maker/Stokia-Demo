@@ -33,8 +33,8 @@ const PAYMENT_LABELS: Record<PaymentMethod, string> = {
 };
 
 const DOC_BADGE_STYLES: Record<SalesDocumentType, string> = {
-  venta: "bg-accent-soft text-accent",
-  proforma: "bg-steel/10 text-steel",
+  venta: "bg-accent-soft text-primary",
+  proforma: "bg-primary/10 text-primary",
   remision: "bg-warning-soft text-warning",
 };
 
@@ -179,7 +179,7 @@ export function SalesHistory() {
     <div className="mx-auto max-w-6xl px-8 py-10">
       <header className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-2">
-          <IconHistory className="h-6 w-6 text-accent" />
+          <IconHistory className="h-6 w-6 text-primary" />
           <div>
             <h1 className="font-display text-3xl font-bold text-ink">Historial de ventas</h1>
             <p className="text-sm text-muted">Fichas, facturas, proformas y remisiones del punto de venta</p>
@@ -193,11 +193,11 @@ export function SalesHistory() {
       </header>
 
       {/* Barra de filtros */}
-      <div className="mb-6 rounded-lg border-2 border-hairline bg-surface p-4">
+      <div className="mb-6 rounded-xl border border-hairline bg-surface p-4">
         {/* Fichas por tipo de documento */}
         <div className="mb-4 flex flex-wrap items-center gap-2">
           <span className="text-xs font-semibold uppercase tracking-wide text-muted">Ficha</span>
-          <div className="flex overflow-hidden rounded-md border-2 border-hairline">
+          <div className="flex overflow-hidden rounded-md border border-hairline">
             <DocTypeTab label="Todas" active={documentType === ""} onClick={() => setDocumentType("")} />
             {(Object.keys(DOCUMENT_LABELS) as SalesDocumentType[]).map((t) => (
               <DocTypeTab
@@ -213,7 +213,7 @@ export function SalesHistory() {
             <select
               value={status}
               onChange={(e) => setStatus(e.target.value as typeof status)}
-              className="rounded-md border-2 border-hairline bg-canvas px-3 py-1.5 text-sm font-medium text-ink outline-none focus:border-accent"
+              className="rounded-md border border-hairline bg-canvas px-3 py-1.5 text-sm font-medium text-ink outline-none focus:border-primary"
             >
               <option value="">Todos</option>
               <option value="completada">Completada</option>
@@ -230,7 +230,7 @@ export function SalesHistory() {
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder="Buscar por numero de documento..."
-              className="w-full rounded-md border-2 border-hairline bg-canvas py-2 pl-9 pr-3 text-sm outline-none focus:border-accent"
+              className="w-full rounded-md border border-hairline bg-canvas py-2 pl-9 pr-3 text-sm outline-none focus:border-primary"
             />
           </label>
 
@@ -239,12 +239,12 @@ export function SalesHistory() {
               value={customerSearch}
               onChange={(e) => setCustomerSearch(e.target.value)}
               placeholder="Filtrar clientes..."
-              className="mb-1.5 w-full rounded-md border-2 border-hairline bg-canvas px-3 py-1.5 text-xs outline-none focus:border-accent"
+              className="mb-1.5 w-full rounded-md border border-hairline bg-canvas px-3 py-1.5 text-xs outline-none focus:border-primary"
             />
             <select
               value={customerId}
               onChange={(e) => setCustomerId(e.target.value)}
-              className="w-full rounded-md border-2 border-hairline bg-canvas px-3 py-2 text-sm font-medium text-ink outline-none focus:border-accent"
+              className="w-full rounded-md border border-hairline bg-canvas px-3 py-2 text-sm font-medium text-ink outline-none focus:border-primary"
             >
               <option value="">Todos los clientes</option>
               {filteredCustomers.map((c) => (
@@ -265,7 +265,7 @@ export function SalesHistory() {
                 setDateFrom(e.target.value);
                 setPreset("todo");
               }}
-              className="rounded-md border-2 border-hairline bg-canvas px-2 py-1.5 text-sm text-ink outline-none focus:border-accent"
+              className="rounded-md border border-hairline bg-canvas px-2 py-1.5 text-sm text-ink outline-none focus:border-primary"
             />
             <span className="text-xs text-muted">a</span>
             <input
@@ -276,7 +276,7 @@ export function SalesHistory() {
                 setDateTo(e.target.value);
                 setPreset("todo");
               }}
-              className="rounded-md border-2 border-hairline bg-canvas px-2 py-1.5 text-sm text-ink outline-none focus:border-accent"
+              className="rounded-md border border-hairline bg-canvas px-2 py-1.5 text-sm text-ink outline-none focus:border-primary"
             />
           </div>
         </div>
@@ -290,7 +290,7 @@ export function SalesHistory() {
               className={clsx(
                 "rounded-full px-3 py-1 text-xs font-semibold transition-colors",
                 preset === p.key
-                  ? "bg-steel text-white"
+                  ? "bg-primary text-white"
                   : "bg-hairline/60 text-body hover:bg-hairline",
               )}
             >
@@ -312,7 +312,7 @@ export function SalesHistory() {
       </div>
 
       {/* Tabla de documentos */}
-      <div className="overflow-hidden rounded-lg border-2 border-hairline bg-surface">
+      <div className="overflow-hidden rounded-xl border border-hairline bg-surface">
         {isLoading ? (
           <SkeletonRows />
         ) : isError ? (
@@ -343,7 +343,7 @@ export function SalesHistory() {
         {canLoadMore && (
           <button
             onClick={() => setLimit((l) => l + PAGE_SIZE)}
-            className="w-full border-t border-hairline bg-canvas/40 py-3 text-sm font-semibold text-steel transition-colors hover:bg-canvas"
+            className="w-full border-t border-hairline bg-canvas/40 py-3 text-sm font-semibold text-primary transition-colors hover:bg-canvas"
           >
             Cargar mas documentos
           </button>
@@ -424,14 +424,14 @@ function SummaryChip({ label, value, accent }: { label: string; value: string; a
   return (
     <div
       className={clsx(
-        "rounded-lg border-2 px-4 py-2",
-        accent ? "border-accent/40 bg-accent-soft" : "border-hairline bg-surface",
+        "rounded-xl border px-4 py-2",
+        accent ? "border-primary/40 bg-accent-soft" : "border-hairline bg-surface",
       )}
     >
-      <p className={clsx("text-[10px] font-semibold uppercase tracking-wide", accent ? "text-accent" : "text-muted")}>
+      <p className={clsx("text-[10px] font-semibold uppercase tracking-wide", accent ? "text-primary" : "text-muted")}>
         {label}
       </p>
-      <p className={clsx("font-display text-base font-bold", accent ? "text-accent" : "text-ink")}>{value}</p>
+      <p className={clsx("font-display text-base font-bold", accent ? "text-primary" : "text-ink")}>{value}</p>
     </div>
   );
 }
@@ -442,7 +442,7 @@ function DocTypeTab({ label, active, onClick }: { label: string; active: boolean
       onClick={onClick}
       className={clsx(
         "border-r border-hairline px-4 py-2 text-sm font-semibold transition-colors last:border-r-0",
-        active ? "bg-accent text-white" : "bg-canvas text-body hover:bg-hairline/50",
+        active ? "bg-accent text-primary" : "bg-canvas text-body hover:bg-hairline/50",
       )}
     >
       {label}
@@ -576,13 +576,13 @@ function SaleDetailModal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4" onClick={onClose}>
       <div
-        className="flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-lg border-2 border-hairline bg-surface shadow-xl"
+        className="flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-xl border border-hairline bg-surface shadow-xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Encabezado del documento */}
         <div className="flex items-start justify-between border-b border-hairline bg-canvas/50 p-5">
           <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-steel text-white">
+            <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-primary text-white">
               <IconReceipt className="h-5.5 w-5.5" />
             </div>
             <div>
@@ -613,7 +613,7 @@ function SaleDetailModal({
         <div className="overflow-y-auto p-6">
           {/* Cliente + cajero */}
           <div className="mb-5 grid grid-cols-2 gap-3">
-            <div className="rounded-lg border-2 border-hairline bg-canvas/50 p-3">
+            <div className="rounded-xl border border-hairline bg-canvas/50 p-3">
               <p className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-muted">Cliente</p>
               {tx.customer ? (
                 <>
@@ -625,7 +625,7 @@ function SaleDetailModal({
                 <p className="text-sm text-muted">Consumidor final</p>
               )}
             </div>
-            <div className="rounded-lg border-2 border-hairline bg-canvas/50 p-3">
+            <div className="rounded-xl border border-hairline bg-canvas/50 p-3">
               <p className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-muted">Atendido por</p>
               <p className="text-sm font-semibold text-ink">{tx.user?.full_name ?? "-"}</p>
               <p className="text-xs text-muted capitalize">{tx.user?.role.name ?? ""}</p>
@@ -687,13 +687,13 @@ function SaleDetailModal({
                 </div>
               )}
             </div>
-            <div className="w-56 rounded-lg border-2 border-hairline bg-canvas/50 p-3 text-sm">
+            <div className="w-56 rounded-xl border border-hairline bg-canvas/50 p-3 text-sm">
               <TotalLine label="Subtotal" value={formatMoney(tx.subtotal)} />
               <TotalLine label="Descuento" value={`-${formatMoney(tx.discount)}`} muted />
               <TotalLine label="Impuesto" value={formatMoney(tx.tax)} muted />
               <div className="mt-2 flex items-center justify-between border-t-2 border-hairline pt-2">
                 <span className="font-display text-sm font-bold text-ink">Total</span>
-                <span className={clsx("font-display text-lg font-bold", anulada ? "text-muted line-through" : "text-accent")}>
+                <span className={clsx("font-display text-lg font-bold", anulada ? "text-muted line-through" : "text-primary")}>
                   {formatMoney(tx.total)}
                 </span>
               </div>
@@ -708,7 +708,7 @@ function SaleDetailModal({
           <div className="flex items-center gap-2">
             <button
               onClick={() => printDocument(tx)}
-              className="inline-flex items-center gap-1.5 rounded-md border-2 border-hairline bg-surface px-3 py-1.5 text-xs font-semibold text-steel transition-colors hover:border-steel hover:text-ink"
+              className="inline-flex items-center gap-1.5 rounded-md border border-hairline bg-surface px-3 py-1.5 text-xs font-semibold text-primary transition-colors hover:border-primary hover:text-ink"
             >
               <IconPrinter className="h-3.5 w-3.5" /> Imprimir
             </button>
@@ -737,7 +737,7 @@ function SaleDetailModal({
                 value={voidReason}
                 onChange={(e) => setVoidReason(e.target.value)}
                 placeholder="Motivo de la anulacion (opcional)"
-                className="flex-1 rounded-md border-2 border-hairline bg-surface px-3 py-2 text-sm outline-none focus:border-danger"
+                className="flex-1 rounded-md border border-hairline bg-surface px-3 py-2 text-sm outline-none focus:border-danger"
               />
               <button
                 onClick={() => voidMutation.mutate()}
@@ -748,7 +748,7 @@ function SaleDetailModal({
               </button>
               <button
                 onClick={() => setShowVoidForm(false)}
-                className="rounded-md border-2 border-hairline px-3 py-2 text-xs font-semibold text-ink hover:bg-hairline"
+                className="rounded-md border border-hairline px-3 py-2 text-xs font-semibold text-ink hover:bg-hairline"
               >
                 Cancelar
               </button>

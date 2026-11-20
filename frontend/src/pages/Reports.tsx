@@ -70,7 +70,7 @@ export function ReportsPage() {
   return (
     <div className="mx-auto max-w-5xl px-8 py-10">
       <header className="mb-6 flex items-center gap-2">
-        <IconChart className="h-6 w-6 text-accent" />
+        <IconChart className="h-6 w-6 text-primary" />
         <div>
           <h1 className="font-display text-3xl font-bold text-ink">Reportes de ventas</h1>
           <p className="text-sm text-muted">Ventas por periodo, usuario, producto y categoria</p>
@@ -81,13 +81,13 @@ export function ReportsPage() {
       {/* Agrupacion */}
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <span className="text-xs font-semibold uppercase tracking-wide text-muted">Agrupar</span>
-        <div className="flex overflow-hidden rounded-md border-2 border-hairline">
+        <div className="flex overflow-hidden rounded-md border border-hairline">
           {GROUP_OPTIONS.map((g) => (
             <button
               key={g.key}
               onClick={() => setGroupBy(g.key)}
               className={`border-r border-hairline px-4 py-2 text-sm font-semibold transition-colors last:border-r-0 ${
-                groupBy === g.key ? "bg-accent text-white" : "bg-surface text-body hover:bg-hairline/50"
+                groupBy === g.key ? "bg-accent text-primary" : "bg-surface text-body hover:bg-hairline/50"
               }`}
             >
               {g.label}
@@ -97,14 +97,14 @@ export function ReportsPage() {
       </div>
 
       {/* Filtros */}
-      <div className="mb-6 flex flex-wrap items-end gap-3 rounded-lg border-2 border-hairline bg-surface p-4">
+      <div className="mb-6 flex flex-wrap items-end gap-3 rounded-xl border border-hairline bg-surface p-4">
         <div className="flex items-center gap-1.5">
           <input
             type="date"
             value={dateFrom}
             max={dateTo || undefined}
             onChange={(e) => setDateFrom(e.target.value)}
-            className="rounded-md border-2 border-hairline bg-canvas px-2 py-1.5 text-sm outline-none focus:border-accent"
+            className="rounded-md border border-hairline bg-canvas px-2 py-1.5 text-sm outline-none focus:border-primary"
           />
           <span className="text-xs text-muted">a</span>
           <input
@@ -112,14 +112,14 @@ export function ReportsPage() {
             value={dateTo}
             min={dateFrom || undefined}
             onChange={(e) => setDateTo(e.target.value)}
-            className="rounded-md border-2 border-hairline bg-canvas px-2 py-1.5 text-sm outline-none focus:border-accent"
+            className="rounded-md border border-hairline bg-canvas px-2 py-1.5 text-sm outline-none focus:border-primary"
           />
         </div>
 
         <select
           value={userId}
           onChange={(e) => setUserId(e.target.value)}
-          className="rounded-md border-2 border-hairline bg-canvas px-3 py-2 text-sm outline-none focus:border-accent"
+          className="rounded-md border border-hairline bg-canvas px-3 py-2 text-sm outline-none focus:border-primary"
         >
           <option value="">Todos los usuarios</option>
           {users?.map((u) => (
@@ -130,7 +130,7 @@ export function ReportsPage() {
         <select
           value={category}
           onChange={(e) => setCategory(e.target.value)}
-          className="rounded-md border-2 border-hairline bg-canvas px-3 py-2 text-sm outline-none focus:border-accent"
+          className="rounded-md border border-hairline bg-canvas px-3 py-2 text-sm outline-none focus:border-primary"
         >
           <option value="">Todas las categorias</option>
           {categories?.map((c) => (
@@ -147,7 +147,7 @@ export function ReportsPage() {
               setProductSearch(e.target.value);
             }}
             placeholder="Filtrar por producto..."
-            className="w-full rounded-md border-2 border-hairline bg-canvas py-2 pl-9 pr-3 text-sm outline-none focus:border-accent"
+            className="w-full rounded-md border border-hairline bg-canvas py-2 pl-9 pr-3 text-sm outline-none focus:border-primary"
           />
           {product && (
             <button
@@ -161,7 +161,7 @@ export function ReportsPage() {
             </button>
           )}
           {!product && productSearch.length >= 2 && productResults && productResults.length > 0 && (
-            <div className="absolute z-20 mt-1 w-full overflow-hidden rounded-md border-2 border-hairline bg-surface shadow-lg">
+            <div className="absolute z-20 mt-1 w-full overflow-hidden rounded-md border border-hairline bg-surface shadow-lg">
               {productResults.slice(0, 8).map((p) => (
                 <button
                   key={p.id}
@@ -185,7 +185,7 @@ export function ReportsPage() {
       </div>
 
       {/* Resultado */}
-      <div className="rounded-lg border-2 border-hairline bg-surface p-6">
+      <div className="rounded-xl border border-hairline bg-surface p-6">
         {isLoading ? (
           <p className="text-sm text-muted">Cargando reporte...</p>
         ) : !rows || rows.length === 0 ? (
@@ -228,11 +228,11 @@ export function ReportsPage() {
 
 function SummaryCard({ label, value, accent }: { label: string; value: string; accent?: boolean }) {
   return (
-    <div className={`rounded-lg border-2 p-4 ${accent ? "border-accent/40 bg-accent-soft" : "border-hairline bg-surface"}`}>
-      <p className={`text-[10px] font-semibold uppercase tracking-wide ${accent ? "text-accent" : "text-muted"}`}>
+    <div className={`rounded-xl border p-4 ${accent ? "border-accent bg-accent-soft" : "border-hairline bg-surface"}`}>
+      <p className={`text-[10px] font-semibold uppercase tracking-wide ${accent ? "text-primary" : "text-muted"}`}>
         {label}
       </p>
-      <p className={`font-display text-xl font-bold ${accent ? "text-accent" : "text-ink"}`}>{value}</p>
+      <p className={`font-display text-xl font-bold ${accent ? "text-primary" : "text-ink"}`}>{value}</p>
     </div>
   );
 }

@@ -2,23 +2,31 @@
 @import "tailwindcss";
 
 @theme {
-  --color-canvas: #f3f1ea;
+  /* Paleta de marca Stokia: azul navy + amarillo seguridad. */
+  --color-primary: #072353;
+  --color-primary-dark: #051a40;
+  --color-primary-soft: #eaf0fa;
+  --color-accent: #fecc09;
+  --color-accent-active: #f0be00;
+  --color-accent-soft: #fff7d6;
+
+  /* Alias heredados: "steel" ahora apunta al navy de marca. */
+  --color-steel: #072353;
+  --color-steel-dark: #051a40;
+
+  --color-canvas: #f3f5f9;
   --color-surface: #ffffff;
-  --color-ink: #1c1b19;
-  --color-body: #4a4740;
-  --color-muted: #8a8478;
-  --color-steel: #3e4c59;
-  --color-steel-dark: #2b3640;
-  --color-accent: #e8590c;
-  --color-accent-active: #c94a08;
-  --color-accent-soft: #fbe3d1;
-  --color-success: #2f8132;
-  --color-success-soft: #e2f0e0;
-  --color-warning: #c98a02;
-  --color-warning-soft: #fbedc9;
-  --color-danger: #c1361b;
-  --color-danger-soft: #f9dcd3;
-  --color-hairline: #ddd8cc;
+  --color-ink: #12254e;
+  --color-body: #44526c;
+  --color-muted: #8190aa;
+  --color-hairline: #e3e8f1;
+
+  --color-success: #1a9c50;
+  --color-success-soft: #e2f6e9;
+  --color-warning: #e08a00;
+  --color-warning-soft: #fdf0d3;
+  --color-danger: #d33a2c;
+  --color-danger-soft: #fce4e1;
 
   --font-display: "Poppins";
   --font-sans: "Poppins";
@@ -28,16 +36,19 @@
 @layer base {
   body {
     @apply bg-canvas text-ink font-sans antialiased;
-    background-image: linear-gradient(var(--color-hairline) 1px, transparent 1px),
-      linear-gradient(90deg, var(--color-hairline) 1px, transparent 1px);
-    background-size: 28px 28px;
-    background-attachment: fixed;
-    background-position: -1px -1px;
   }
 
   h1, h2, h3, h4 {
     font-family: var(--font-display);
     letter-spacing: -0.01em;
+  }
+
+  /* Encabezados de tabla estilo mockup: fila azul muy suave. */
+  thead tr {
+    background-color: var(--color-primary-soft);
+  }
+  thead th {
+    padding-top: 0.625rem;
   }
 }
 
@@ -53,10 +64,35 @@
     letter-spacing: 0.03em;
     line-height: 1;
     padding: 0.4rem 0.55rem 0.4rem 1.15rem;
-    background-color: var(--color-steel-dark);
+    background-color: var(--color-primary);
     color: #fff;
-    border-radius: 3px;
+    border-radius: 4px;
     -webkit-mask-image: radial-gradient(circle 2.5px at 0.55rem 50%, transparent 2.4px, black 2.5px);
     mask-image: radial-gradient(circle 2.5px at 0.55rem 50%, transparent 2.4px, black 2.5px);
+  }
+
+  /* Boton primario de marca: amarillo con texto navy. */
+  .btn-brand {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-primary transition-colors hover:bg-accent-active disabled:opacity-60;
+  }
+
+  /* Boton secundario: navy solido. */
+  .btn-navy {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-primary-dark disabled:opacity-60;
+  }
+
+  /* Boton outline suave. */
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-hairline bg-surface px-4 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-canvas disabled:opacity-60;
+  }
+
+  /* Tarjeta base estilo mockup: borde fino + sombra suave. */
+  .card {
+    @apply rounded-xl border border-hairline bg-surface shadow-sm;
+  }
+
+  /* Input base estilo mockup. */
+  .input {
+    @apply w-full rounded-lg border border-hairline bg-surface px-3 py-2.5 text-sm text-ink outline-none transition-colors placeholder:text-muted focus:border-primary;
   }
 }

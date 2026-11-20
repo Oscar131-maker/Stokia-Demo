@@ -60,18 +60,18 @@ export function CategoriesPage() {
     <div className="mx-auto max-w-4xl px-8 py-10">
       <header className="mb-8 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <IconBox className="h-6 w-6 text-accent" />
+          <IconBox className="h-6 w-6 text-primary" />
           <h1 className="font-display text-3xl font-bold text-ink">Categorias</h1>
         </div>
         <button
           onClick={openCreate}
-          className="rounded-md bg-accent px-4 py-2 text-sm font-semibold text-white hover:bg-accent/90"
+          className="rounded-md bg-accent px-4 py-2 text-sm font-semibold text-primary hover:bg-accent/90"
         >
           Nueva categoria
         </button>
       </header>
 
-      <div className="rounded-lg border-2 border-hairline bg-surface p-6">
+      <div className="rounded-xl border border-hairline bg-surface p-6">
         {isLoading ? (
           <p className="text-sm text-muted">Cargando categorias...</p>
         ) : (
@@ -91,7 +91,7 @@ export function CategoriesPage() {
                   <td className="py-2.5 text-right">
                     <button
                       onClick={() => openEdit(category)}
-                      className="mr-3 text-xs font-semibold text-accent hover:underline"
+                      className="mr-3 text-xs font-semibold text-primary hover:underline"
                     >
                       Editar
                     </button>
@@ -111,7 +111,7 @@ export function CategoriesPage() {
 
       {isOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4">
-          <div className="flex w-full max-w-md max-h-[85vh] flex-col rounded-lg border-2 border-hairline bg-surface shadow-xl">
+          <div className="flex w-full max-w-md max-h-[85vh] flex-col rounded-xl border border-hairline bg-surface shadow-xl">
             <div className="border-b border-hairline p-4">
               <h2 className="font-display text-xl font-bold text-ink">
                 {editing ? "Editar categoria" : "Nueva categoria"}
@@ -125,7 +125,7 @@ export function CategoriesPage() {
                     placeholder="Ej. Herramientas"
                     value={form.name}
                     onChange={(e) => setForm({ ...form, name: e.target.value })}
-                    className="w-full rounded-md border-2 border-hairline bg-surface px-3 py-2 text-sm outline-none focus:border-accent"
+                    className="w-full rounded-md border border-hairline bg-surface px-3 py-2 text-sm outline-none focus:border-primary"
                   />
                 </div>
                 <div>
@@ -134,7 +134,7 @@ export function CategoriesPage() {
                     placeholder="Ej. Productos manuales para trabajo de taller"
                     value={form.description}
                     onChange={(e) => setForm({ ...form, description: e.target.value })}
-                    className="w-full rounded-md border-2 border-hairline bg-surface px-3 py-2 text-sm outline-none focus:border-accent"
+                    className="w-full rounded-md border border-hairline bg-surface px-3 py-2 text-sm outline-none focus:border-primary"
                   />
                 </div>
               </div>
@@ -142,14 +142,14 @@ export function CategoriesPage() {
             <div className="flex justify-end gap-3 border-t border-hairline p-4">
               <button
                 onClick={closeModal}
-                className="rounded-md border-2 border-hairline px-4 py-2 text-sm font-semibold text-ink hover:bg-hairline"
+                className="rounded-md border border-hairline px-4 py-2 text-sm font-semibold text-ink hover:bg-hairline"
               >
                 Cancelar
               </button>
               <button
                 onClick={() => (editing ? updateMutation.mutate() : createMutation.mutate())}
                 disabled={!form.name}
-                className="rounded-md bg-accent px-4 py-2 text-sm font-semibold text-white hover:bg-accent/90 disabled:opacity-50"
+                className="rounded-md bg-accent px-4 py-2 text-sm font-semibold text-primary hover:bg-accent/90 disabled:opacity-50"
               >
                 {editing ? "Guardar cambios" : "Guardar"}
               </button>

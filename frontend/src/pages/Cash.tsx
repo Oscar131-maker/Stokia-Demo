@@ -87,12 +87,12 @@ export function Cash() {
   return (
     <div className="mx-auto max-w-3xl px-8 py-10">
       <header className="mb-8 flex items-center gap-2">
-        <IconCash className="h-6 w-6 text-accent" />
+        <IconCash className="h-6 w-6 text-primary" />
         <h1 className="font-display text-3xl font-bold text-ink">Caja</h1>
       </header>
 
       {closedResult && (
-        <div className="mb-6 rounded-lg border-2 border-hairline bg-surface p-6">
+        <div className="mb-6 rounded-xl border border-hairline bg-surface p-6">
           <h2 className="mb-4 font-display text-lg font-semibold text-ink">Resultado del cierre</h2>
           <div className="grid grid-cols-3 gap-4 text-center">
             <div>
@@ -110,7 +110,7 @@ export function Cash() {
                   Number(closedResult.difference) === 0
                     ? "text-success"
                     : Number(closedResult.difference) > 0
-                      ? "text-accent"
+                      ? "text-primary"
                       : "text-danger"
                 }`}
               >
@@ -122,7 +122,7 @@ export function Cash() {
       )}
 
       {!register ? (
-        <form onSubmit={handleOpen} className="rounded-lg border-2 border-hairline bg-surface p-6">
+        <form onSubmit={handleOpen} className="rounded-xl border border-hairline bg-surface p-6">
           <h2 className="mb-4 font-display text-lg font-semibold text-ink">Abrir caja</h2>
           <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-muted">
             Monto inicial de efectivo
@@ -133,18 +133,18 @@ export function Cash() {
             step="0.01"
             value={openingAmount}
             onChange={(e) => setOpeningAmount(e.target.value)}
-            className="mb-4 w-full rounded-md border-2 border-hairline bg-canvas px-3 py-2.5 font-mono text-sm outline-none focus:border-accent"
+            className="mb-4 w-full rounded-md border border-hairline bg-canvas px-3 py-2.5 font-mono text-sm outline-none focus:border-primary"
           />
           <button
             disabled={busy}
-            className="w-full rounded-md bg-accent py-2.5 text-sm font-semibold text-white hover:bg-accent-active disabled:opacity-60"
+            className="w-full rounded-md bg-accent py-2.5 text-sm font-semibold text-primary hover:bg-accent-active disabled:opacity-60"
           >
             Abrir caja
           </button>
         </form>
       ) : (
         <div className="flex flex-col gap-6">
-          <div className="flex items-center justify-between rounded-lg border-2 border-success/30 bg-success-soft/40 px-6 py-4">
+          <div className="flex items-center justify-between rounded-xl border border-success/30 bg-success-soft/40 px-6 py-4">
             <div>
               <p className="text-xs font-semibold uppercase tracking-wide text-success">Caja abierta</p>
               <p className="text-sm text-body">
@@ -154,16 +154,16 @@ export function Cash() {
             <span className="h-3 w-3 animate-pulse rounded-full bg-success" />
           </div>
 
-          <form onSubmit={handleMovement} className="rounded-lg border-2 border-hairline bg-surface p-6">
+          <form onSubmit={handleMovement} className="rounded-xl border border-hairline bg-surface p-6">
             <h2 className="mb-4 font-display text-lg font-semibold text-ink">Ingreso / egreso manual</h2>
-            <div className="mb-3 flex overflow-hidden rounded-md border-2 border-hairline">
+            <div className="mb-3 flex overflow-hidden rounded-md border border-hairline">
               {(["ingreso", "egreso"] as CashMovementType[]).map((type) => (
                 <button
                   type="button"
                   key={type}
                   onClick={() => setMovementType(type)}
                   className={`flex-1 py-2 text-xs font-semibold uppercase tracking-wide ${
-                    movementType === type ? "bg-steel text-white" : "bg-surface text-muted hover:bg-canvas"
+                    movementType === type ? "bg-primary text-white" : "bg-surface text-muted hover:bg-canvas"
                   }`}
                 >
                   {type}
@@ -178,18 +178,18 @@ export function Cash() {
                 placeholder="Monto"
                 value={movementAmount}
                 onChange={(e) => setMovementAmount(e.target.value)}
-                className="rounded-md border-2 border-hairline bg-canvas px-3 py-2 font-mono text-sm outline-none focus:border-accent"
+                className="rounded-md border border-hairline bg-canvas px-3 py-2 font-mono text-sm outline-none focus:border-primary"
               />
               <input
                 placeholder="Concepto (ej. pago de flete)"
                 value={movementConcept}
                 onChange={(e) => setMovementConcept(e.target.value)}
-                className="rounded-md border-2 border-hairline bg-canvas px-3 py-2 text-sm outline-none focus:border-accent"
+                className="rounded-md border border-hairline bg-canvas px-3 py-2 text-sm outline-none focus:border-primary"
               />
             </div>
             <button
               disabled={busy}
-              className="w-full rounded-md bg-steel py-2.5 text-sm font-semibold text-white hover:bg-steel-dark disabled:opacity-60"
+              className="w-full rounded-md bg-primary py-2.5 text-sm font-semibold text-white hover:bg-primary-dark disabled:opacity-60"
             >
               Registrar movimiento
             </button>
@@ -209,7 +209,7 @@ export function Cash() {
             )}
           </form>
 
-          <form onSubmit={handleClose} className="rounded-lg border-2 border-hairline bg-surface p-6">
+          <form onSubmit={handleClose} className="rounded-xl border border-hairline bg-surface p-6">
             <h2 className="mb-4 font-display text-lg font-semibold text-ink">Cierre y arqueo de caja</h2>
             <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-muted">
               Efectivo contado fisicamente
@@ -220,7 +220,7 @@ export function Cash() {
               step="0.01"
               value={countedAmount}
               onChange={(e) => setCountedAmount(e.target.value)}
-              className="mb-4 w-full rounded-md border-2 border-hairline bg-canvas px-3 py-2.5 font-mono text-sm outline-none focus:border-accent"
+              className="mb-4 w-full rounded-md border border-hairline bg-canvas px-3 py-2.5 font-mono text-sm outline-none focus:border-primary"
             />
             <button
               disabled={busy}
@@ -251,13 +251,13 @@ function RegisterHistory() {
     <div className="mt-10">
       <div className="mb-4 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <IconHistory className="h-5 w-5 text-steel" />
+          <IconHistory className="h-5 w-5 text-primary" />
           <h2 className="font-display text-lg font-semibold text-ink">Historial de turnos</h2>
         </div>
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value as typeof statusFilter)}
-          className="rounded-md border-2 border-hairline bg-surface px-3 py-1.5 text-xs font-medium outline-none focus:border-accent"
+          className="rounded-md border border-hairline bg-surface px-3 py-1.5 text-xs font-medium outline-none focus:border-primary"
         >
           <option value="">Todos</option>
           <option value="abierta">Abiertas</option>
@@ -265,7 +265,7 @@ function RegisterHistory() {
         </select>
       </div>
 
-      <div className="rounded-lg border-2 border-hairline bg-surface p-6">
+      <div className="rounded-xl border border-hairline bg-surface p-6">
         {isLoading ? (
           <p className="text-sm text-muted">Cargando historial...</p>
         ) : !history || history.length === 0 ? (
@@ -323,7 +323,7 @@ function RegisterHistory() {
                   <td className="py-2.5 text-right">
                     <button
                       onClick={() => setDetail(r)}
-                      className="text-xs font-semibold text-steel hover:text-accent hover:underline"
+                      className="text-xs font-semibold text-primary hover:text-primary hover:underline"
                     >
                       Movimientos
                     </button>
@@ -349,7 +349,7 @@ function MovementsModal({ register, onClose }: { register: CashRegisterHistory; 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4" onClick={onClose}>
       <div
-        className="flex max-h-[80vh] w-full max-w-lg flex-col overflow-hidden rounded-lg border-2 border-hairline bg-surface shadow-xl"
+        className="flex max-h-[80vh] w-full max-w-lg flex-col overflow-hidden rounded-xl border border-hairline bg-surface shadow-xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between border-b border-hairline bg-canvas/50 p-4">

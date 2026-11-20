@@ -234,3 +234,123 @@ export function IconTrash(props: SVGProps<SVGSVGElement>) {
     </svg>
   );
 }
+
+export function IconMenu(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M4 6h16M4 12h16M4 18h16" />
+    </svg>
+  );
+}
+
+export function IconBell(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M6 9.5a6 6 0 0 1 12 0c0 4 1.5 5.5 2 6H4c.5-.5 2-2 2-6Z" />
+      <path d="M10 19a2.2 2.2 0 0 0 4 0" />
+    </svg>
+  );
+}
+
+export function IconHelp(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...base} {...props}>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M9.5 9.2a2.6 2.6 0 0 1 5 .9c0 1.6-2.3 2-2.5 3.4" />
+      <circle cx="12" cy="16.8" r="0.15" fill="currentColor" />
+    </svg>
+  );
+}
+
+export function IconStore(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M4 9.5 5.5 4h13L20 9.5" />
+      <path d="M4 9.5h16V10a2.7 2.7 0 0 1-5.4 0 2.7 2.7 0 0 1-5.2 0A2.7 2.7 0 0 1 4 10Z" />
+      <path d="M5.5 13v7h13v-7" />
+      <path d="M9.5 20v-4.5h5V20" />
+    </svg>
+  );
+}
+
+export function IconChevronDown(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...base} {...props}>
+      <path d="m5 8 7 7 7-7" />
+    </svg>
+  );
+}
+
+export function IconMinus(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M5 12h14" />
+    </svg>
+  );
+}
+
+export function IconBarcode(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M4 6v12M8 6v12M11 6v12M14 6v8M17 6v12M20 6v12" />
+    </svg>
+  );
+}
+
+export function IconCreditCard(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...base} {...props}>
+      <rect x="2.5" y="5.5" width="19" height="13" rx="2" />
+      <path d="M2.5 9.5h19" />
+      <path d="M6 14.5h5" />
+    </svg>
+  );
+}
+
+export function IconSwitch(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M17 4.5 20.5 8 17 11.5" />
+      <path d="M20.5 8h-13" />
+      <path d="M7 12.5 3.5 16 7 19.5" />
+      <path d="M3.5 16h13" />
+    </svg>
+  );
+}
+
+export function IconTrendUp(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...base} {...props}>
+      <path d="m3 17 6-6 4 4 7.5-8" />
+      <path d="M15.5 7h5v5" />
+    </svg>
+  );
+}
+
+export function IconTrendDown(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...base} {...props}>
+      <path d="m3 7 6 6 4-4 7.5 8" />
+      <path d="M15.5 17h5v-5" />
+    </svg>
+  );
+}
+
+export function IconImage(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...base} {...props}>
+      <rect x="3.5" y="4.5" width="17" height="15" rx="2" />
+      <circle cx="9" cy="10" r="1.6" />
+      <path d="m5.5 18 4.5-4.5 3 3 3.5-3.5 3 3" />
+    </svg>
+  );
+}
+
+export function IconUser(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...base} {...props}>
+      <circle cx="12" cy="8" r="3.4" />
+      <path d="M4.5 19.5c.8-3.7 3.9-5.5 7.5-5.5s6.7 1.8 7.5 5.5" />
+    </svg>
+  );
+}

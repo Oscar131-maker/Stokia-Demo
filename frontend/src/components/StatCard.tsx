@@ -5,31 +5,56 @@ interface StatCardProps {
   label: string;
   value: string;
   hint?: string;
+  hintTone?: "success" | "warning" | "danger" | "muted";
   accent?: "default" | "accent" | "warning" | "danger";
+  /** Fondo navy solido con texto blanco (tarjeta destacada). */
+  filled?: boolean;
   icon?: ReactNode;
 }
 
-const accentStyles: Record<NonNullable<StatCardProps["accent"]>, string> = {
-  default: "border-hairline",
-  accent: "border-accent/40 ring-1 ring-accent/10",
-  warning: "border-warning/40 ring-1 ring-warning/10",
-  danger: "border-danger/40 ring-1 ring-danger/10",
+const iconTileStyles: Record<NonNullable<StatCardProps["accent"]>, string> = {
+  default: "bg-primary-soft text-primary",
+  accent: "bg-accent text-primary",
+  warning: "bg-warning-soft text-warning",
+  danger: "bg-danger-soft text-danger",
 };
 
-export function StatCard({ label, value, hint, accent = "default", icon }: StatCardProps) {
+const hintToneStyles: Record<NonNullable<StatCardProps["hintTone"]>, string> = {
+  success: "text-success",
+  warning: "text-warning",
+  danger: "text-danger",
+  muted: "text-muted",
+};
+
+export function StatCard({ label, value, hint, hintTone = "muted", accent = "default", filled = false, icon }: StatCardProps) {
   return (
     <div
       className={clsx(
-        "flex flex-col gap-2 rounded-lg border-2 bg-surface p-5 shadow-[2px_2px_0_0_rgba(28,27,25,0.06)]",
-        accentStyles[accent],
+        "flex items-center gap-4 rounded-2xl border p-5 shadow-sm transition-shadow hover:shadow-md",
+        filled ? "border-primary bg-primary" : "border-hairline bg-surface",
       )}
     >
-      <div className="flex items-center justify-between">
-        <span className="text-xs font-semibold uppercase tracking-widest text-muted">{label}</span>
-        {icon}
+      {icon && (
+        <div
+          className={clsx(
+            "flex h-12 w-12 shrink-0 items-center justify-center rounded-xl",
+            filled ? "bg-accent text-primary" : iconTileStyles[accent],
+          )}
+        >
+          {icon}
+        </div>
+      )}
+      <div className="min-w-0">
+        <p className={clsx("truncate text-xs font-medium", filled ? "text-white/60" : "text-muted")}>{label}</p>
+        <p className={clsx("mt-0.5 font-display text-2xl font-bold tracking-tight", filled ? "text-white" : "text-ink")}>
+          {value}
+        </p>
+        {hint && (
+          <p className={clsx("mt-0.5 text-xs font-medium", filled ? "text-accent" : hintToneStyles[hintTone])}>
+            {hint}
+          </p>
+        )}
       </div>
-      <span className="font-display text-3xl font-semibold text-ink">{value}</span>
-      {hint && <span className="text-xs text-muted">{hint}</span>}
     </div>
   );
 }

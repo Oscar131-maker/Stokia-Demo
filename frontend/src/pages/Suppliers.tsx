@@ -115,17 +115,17 @@ export function Suppliers() {
   return (
     <div className="mx-auto max-w-5xl px-8 py-10">
       <header className="mb-8 flex items-center gap-2">
-        <IconTruck className="h-6 w-6 text-accent" />
+        <IconTruck className="h-6 w-6 text-primary" />
         <h1 className="font-display text-3xl font-bold text-ink">Proveedores</h1>
       </header>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_320px]">
-        <div className="rounded-lg border-2 border-hairline bg-surface p-6">
+        <div className="rounded-xl border border-hairline bg-surface p-6">
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Buscar por nombre o RUC/cedula..."
-            className="mb-4 w-full rounded-md border-2 border-hairline bg-canvas px-3 py-2 text-sm outline-none focus:border-accent"
+            className="mb-4 w-full rounded-md border border-hairline bg-canvas px-3 py-2 text-sm outline-none focus:border-primary"
           />
           {selected.size > 0 && (
             <button
@@ -146,7 +146,7 @@ export function Suppliers() {
                       type="checkbox"
                       checked={allSelected}
                       onChange={toggleSelectAll}
-                      className="h-4 w-4 accent-accent"
+                      className="h-4 w-4 accent-primary"
                     />
                   </th>
                   <th className="pb-2">Razon social</th>
@@ -163,7 +163,7 @@ export function Suppliers() {
                         type="checkbox"
                         checked={selected.has(s.id)}
                         onChange={() => toggleSelect(s.id)}
-                        className="h-4 w-4 accent-accent"
+                        className="h-4 w-4 accent-primary"
                       />
                     </td>
                     <td className="py-2.5 font-medium text-ink">{s.business_name}</td>
@@ -173,13 +173,13 @@ export function Suppliers() {
                       <div className="flex items-center justify-end gap-3">
                         <button
                           onClick={() => setDetailSupplier(s)}
-                          className="inline-flex items-center gap-1 text-xs font-semibold text-steel hover:text-accent hover:underline"
+                          className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:text-primary hover:underline"
                         >
                           <IconHistory className="h-3.5 w-3.5" /> Historial
                         </button>
                         <button
                           onClick={() => openEdit(s)}
-                          className="text-xs font-semibold text-accent hover:underline"
+                          className="text-xs font-semibold text-primary hover:underline"
                         >
                           Editar
                         </button>
@@ -192,7 +192,7 @@ export function Suppliers() {
           )}
         </div>
 
-        <form onSubmit={handleSubmit} className="h-fit rounded-lg border-2 border-hairline bg-surface p-6">
+        <form onSubmit={handleSubmit} className="h-fit rounded-xl border border-hairline bg-surface p-6">
           <h2 className="mb-4 font-display text-base font-semibold text-ink">
             {editing ? "Editar proveedor" : "Nuevo proveedor"}
           </h2>
@@ -201,29 +201,29 @@ export function Suppliers() {
               placeholder="Razon social"
               value={form.business_name}
               onChange={(e) => setForm((f) => ({ ...f, business_name: e.target.value }))}
-              className="rounded-md border-2 border-hairline bg-canvas px-3 py-2 text-sm outline-none focus:border-accent"
+              className="rounded-md border border-hairline bg-canvas px-3 py-2 text-sm outline-none focus:border-primary"
             />
             <input
               placeholder="RUC / cedula"
               value={form.tax_id}
               onChange={(e) => setForm((f) => ({ ...f, tax_id: e.target.value }))}
-              className="rounded-md border-2 border-hairline bg-canvas px-3 py-2 font-mono text-sm outline-none focus:border-accent"
+              className="rounded-md border border-hairline bg-canvas px-3 py-2 font-mono text-sm outline-none focus:border-primary"
             />
             <input
               placeholder="Telefono"
               value={form.phone}
               onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))}
-              className="rounded-md border-2 border-hairline bg-canvas px-3 py-2 text-sm outline-none focus:border-accent"
+              className="rounded-md border border-hairline bg-canvas px-3 py-2 text-sm outline-none focus:border-primary"
             />
             <input
               placeholder="Correo (opcional)"
               value={form.email}
               onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
-              className="rounded-md border-2 border-hairline bg-canvas px-3 py-2 text-sm outline-none focus:border-accent"
+              className="rounded-md border border-hairline bg-canvas px-3 py-2 text-sm outline-none focus:border-primary"
             />
             <button
               disabled={busy || updateMutation.isPending}
-              className="mt-1 rounded-md bg-accent py-2.5 text-sm font-semibold text-white hover:bg-accent-active disabled:opacity-60"
+              className="mt-1 rounded-md bg-accent py-2.5 text-sm font-semibold text-primary hover:bg-accent-active disabled:opacity-60"
             >
               {editing ? "Guardar cambios" : "Registrar proveedor"}
             </button>
@@ -231,7 +231,7 @@ export function Suppliers() {
               <button
                 type="button"
                 onClick={cancelEdit}
-                className="rounded-md border-2 border-hairline py-2.5 text-sm font-semibold text-ink hover:bg-hairline"
+                className="rounded-md border border-hairline py-2.5 text-sm font-semibold text-ink hover:bg-hairline"
               >
                 Cancelar
               </button>
@@ -268,7 +268,7 @@ function SupplierDetailModal({ supplier, onClose }: { supplier: Supplier; onClos
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4" onClick={onClose}>
       <div
-        className="flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-lg border-2 border-hairline bg-surface shadow-xl"
+        className="flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-xl border border-hairline bg-surface shadow-xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between border-b border-hairline bg-canvas/50 p-5">
@@ -287,7 +287,7 @@ function SupplierDetailModal({ supplier, onClose }: { supplier: Supplier; onClos
               key={t}
               onClick={() => setTab(t)}
               className={`border-b-2 px-2 py-3 text-xs font-semibold uppercase tracking-wide transition-colors ${
-                tab === t ? "border-accent text-accent" : "border-transparent text-muted hover:text-ink"
+                tab === t ? "border-primary text-primary" : "border-transparent text-muted hover:text-ink"
               }`}
             >
               {t === "compras" ? "Historial de compras" : "Costos por producto"}
@@ -299,10 +299,10 @@ function SupplierDetailModal({ supplier, onClose }: { supplier: Supplier; onClos
           <>
             <div className="flex items-center gap-2 border-b border-hairline/60 px-5 py-3">
               <input type="date" value={from} onChange={(e) => setFrom(e.target.value)}
-                className="rounded-md border-2 border-hairline bg-surface px-2 py-1.5 text-xs outline-none focus:border-accent" />
+                className="rounded-md border border-hairline bg-surface px-2 py-1.5 text-xs outline-none focus:border-primary" />
               <span className="text-xs text-muted">a</span>
               <input type="date" value={to} onChange={(e) => setTo(e.target.value)}
-                className="rounded-md border-2 border-hairline bg-surface px-2 py-1.5 text-xs outline-none focus:border-accent" />
+                className="rounded-md border border-hairline bg-surface px-2 py-1.5 text-xs outline-none focus:border-primary" />
             </div>
             <div className="overflow-y-auto p-5">
               {loadingPurchases ? (
@@ -312,7 +312,7 @@ function SupplierDetailModal({ supplier, onClose }: { supplier: Supplier; onClos
               ) : (
                 <div className="flex flex-col gap-3">
                   {purchases.map((tx) => (
-                    <div key={tx.id} className="rounded-md border-2 border-hairline/70 p-3">
+                    <div key={tx.id} className="rounded-md border border-hairline/70 p-3">
                       <div className="mb-2 flex items-center justify-between">
                         <span className="text-xs font-semibold text-ink">
                           {new Date(tx.created_at).toLocaleString("es-EC", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })}
