@@ -9,6 +9,13 @@ engine = create_async_engine(
     settings.async_database_url,
     echo=settings.ENVIRONMENT == "development",
     pool_pre_ping=True,
+    # Pool acotado para minimizar RAM en Railway: cada conexion asyncpg abierta
+    # cuesta memoria tanto en la app como en el Postgres administrado.
+    # 3 base + 5 overflow cubre el trafico de una ferreteria sin holgura ociosa.
+    pool_size=3,
+    max_overflow=5,
+    # Recicla conexiones viejas para no acumular conexiones zombies/idle.
+    pool_recycle=300,
 )
 
 AsyncSessionLocal = async_sessionmaker(

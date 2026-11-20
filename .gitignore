@@ -1,0 +1,15 @@
+# Logs y temporales
+*.log
+*.tmp
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.alembic/
+
+# Entornos y credenciales
+.env
+.env.local

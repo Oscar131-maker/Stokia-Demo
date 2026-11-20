@@ -1,20 +1,36 @@
-venv/
-__pycache__/
-*.pyc
-*.pyo
-*.pyd
-.env
-.pytest_cache/
-.alembic/
+# Control del build context: sin esto Docker envia todo el repo al builder
+# y `COPY backend/` meteria backend/venv (~86 MB) dentro de la imagen final.
 
+.git/
+.github/
+**/.DS_Store
+*.log
+
+# Python (los patrones **/ aplican a cualquier nivel, p.ej. backend/venv)
+**/venv/
+**/.venv/
+**/__pycache__/
+**/*.pyc
+**/*.pyo
+**/*.pyd
+.env
+**/.pytest_cache/
+**/.alembic/
+
+# Node / frontend (la etapa builder re-instala y re-buildea)
 frontend/node_modules/
 frontend/dist/
 frontend/test-results/
 frontend/playwright-report/
 frontend/playwright/.cache/
 
+# Tooling / agentes
 .agents/
 .claude/
 .codeium/
 .devin/
 .skills-lock.json
+
+# Documentacion (no se copia a la imagen)
+*.md
+docs/

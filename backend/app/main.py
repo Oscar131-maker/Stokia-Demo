@@ -2,6 +2,7 @@ import os
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException
 from starlette.types import Scope
@@ -22,11 +23,21 @@ class SPAStaticFiles(StaticFiles):
 
     async def get_response(self, path: str, scope: Scope):
         try:
-            return await super().get_response(path, scope)
+            response = await super().get_response(path, scope)
         except HTTPException as exc:
             if exc.status_code != 404 or path.startswith("api/"):
                 raise
             return await super().get_response("index.html", scope)
+        # Los assets de Vite llevan hash de contenido en el nombre (index-Ab12.js):
+        # es seguro cachearlos "para siempre" y evita re-descargar el bundle en
+        # cada visita (ahorro directo de egress/bandwidth en Railway).
+        if path.startswith("assets/"):
+            response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+        else:
+            # index.html y el resto del SPA nunca se cachean: un redeploy debe
+            # propagarse inmediatamente.
+            response.headers["Cache-Control"] = "no-cache"
+        return response
 
 
 app = FastAPI(title=settings.PROJECT_NAME)
@@ -43,6 +54,10 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# Comprime respuestas (HTML/JS/CSS/JSON): Railway cobra por egress, y el bundle
+# del frontend baja ~70% en la red. compresslevel=6 equilibra CPU vs ratio.
+app.add_middleware(GZipMiddleware, minimum_size=1000, compresslevel=6)
 
 app.include_router(api_router)
 
